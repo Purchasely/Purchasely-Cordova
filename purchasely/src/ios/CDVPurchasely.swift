@@ -305,8 +305,35 @@ public class CDVPurchasely: CDVPlugin {
     @objc(setAttribute:)
     public func setAttribute(_ command: CDVInvokedUrlCommand) {
         guard let attributeNumber = command.argument(at: 0) as? NSNumber,
-              let value = command.argument(at: 1) as? String,
-              let attribute = Purchasely.PLYAttribute(rawValue: attributeNumber.intValue) else { return }
+              let value = command.argument(at: 1) as? String else { return }
+
+        // These IDs are the Cordova JavaScript contract, not Purchasely's enum raw values.
+        let attribute: Purchasely.PLYAttribute
+        switch attributeNumber.intValue {
+        case 0: attribute = .firebaseAppInstanceId
+        case 1: attribute = .airshipChannelId
+        case 2: attribute = .airshipUserId
+        case 3: attribute = .batchInstallationId
+        case 4: attribute = .adjustId
+        case 5: attribute = .appsflyerId
+        case 6: attribute = .mixpanelDistinctId
+        case 7: attribute = .clevertapId
+        case 8: attribute = .sendinblueUserEmail
+        case 9: attribute = .iterableUserEmail
+        case 10: attribute = .iterableUserId
+        case 11: attribute = .atInternetIdClient
+        case 12: attribute = .mParticleUserId
+        case 13: attribute = .customerioUserId
+        case 14: attribute = .customerioUserEmail
+        case 15: attribute = .branchUserDeveloperIdentity
+        case 16: attribute = .amplitudeUserId
+        case 17: attribute = .amplitudeDeviceId
+        case 18: attribute = .moengageUniqueId
+        case 19: attribute = .oneSignalExternalId
+        case 20: attribute = .batchCustomUserId
+        case 21: attribute = .oneSignalUserId
+        default: return
+        }
         Purchasely.setAttribute(attribute, value: value)
     }
 
