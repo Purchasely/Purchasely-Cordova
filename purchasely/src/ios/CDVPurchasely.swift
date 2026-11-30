@@ -643,9 +643,12 @@ public class CDVPurchasely: CDVPlugin {
 
     @objc(revokeDataProcessingConsent:)
     public func revokeDataProcessingConsent(_ command: CDVInvokedUrlCommand) {
-        let values = command.argument(at: 0) as? [String] ?? []
+        guard let values = command.argument(at: 0) as? [Any] else {
+            failure(command, message: "purposes must be an array containing at least one recognized purpose")
+            return
+        }
         var purposes = Set<PLYDataProcessingPurpose>()
-        for value in values {
+        for value in values.compactMap({ $0 as? String }) {
             switch value {
             case "ALL_NON_ESSENTIALS": purposes.insert(.allNonEssentials)
             case "ANALYTICS": purposes.insert(.analytics)
@@ -657,6 +660,10 @@ public class CDVPurchasely: CDVPlugin {
             case "SUPPORT_INVESTIGATION": purposes.insert(.supportInvestigation)
             default: break
             }
+        }
+        guard values.isEmpty || !purposes.isEmpty else {
+            failure(command, message: "purposes must be an array containing at least one recognized purpose")
+            return
         }
         revokeConsentNative(NSSet(array: Array(purposes)))
     }

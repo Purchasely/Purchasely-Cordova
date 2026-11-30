@@ -94,6 +94,14 @@
 @implementation CDVEmitRun
 @end
 
+@interface CDVConsentRun : NSObject
+@property (nonatomic, assign) NSUInteger nativeCalls;
+@property (nonatomic, strong) NSSet<PLYDataProcessingPurpose *> *purposes;
+@property (nonatomic, strong) CDVFakeCommandDelegate *delegate;
+@end
+@implementation CDVConsentRun
+@end
+
 // Declared in CDVPurchasely.m only.
 @interface CDVPurchasely (FetchIdLookup)
 - (id<PLYPresentation>)findPresentationLoadedFor:(NSString *)fetchId;
@@ -805,14 +813,19 @@
 // that never reaches the backend. The Swift bridge's native adapter is the owning
 // boundary, so the test captures the exact argument it sends.
 
-- (NSSet<PLYDataProcessingPurpose *> *)setHandedToNativeFor:(NSArray<NSString *> *)purposes {
+- (CDVConsentRun *)runConsentWithCommandArguments:(NSArray *)arguments {
     Method method = class_getInstanceMethod([CDVPurchasely class], NSSelectorFromString(@"revokeConsentNative:"));
     IMP original = method_getImplementation(method);
-    __block NSSet<PLYDataProcessingPurpose *> *captured = nil;
-    method_setImplementation(method, imp_implementationWithBlock(^(CDVPurchasely *plugin, NSSet *set) { captured = set; }));
+    CDVConsentRun *run = [CDVConsentRun new];
+    run.delegate = [CDVFakeCommandDelegate new];
+    method_setImplementation(method, imp_implementationWithBlock(^(CDVPurchasely *plugin, NSSet *set) {
+        run.nativeCalls += 1;
+        run.purposes = set;
+    }));
     @try {
         CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
-        CDVInvokedUrlCommand *command = [[CDVInvokedUrlCommand alloc] initWithArguments:@[purposes]
+        plugin.commandDelegate = run.delegate;
+        CDVInvokedUrlCommand *command = [[CDVInvokedUrlCommand alloc] initWithArguments:arguments
                                                                              callbackId:@"consent"
                                                                               className:@"CDVPurchasely"
                                                                              methodName:@"revokeDataProcessingConsent"];
@@ -820,7 +833,11 @@
     } @finally {
         method_setImplementation(method, original);
     }
-    return captured;
+    return run;
+}
+
+- (NSSet<PLYDataProcessingPurpose *> *)setHandedToNativeFor:(NSArray *)purposes {
+    return [self runConsentWithCommandArguments:@[purposes]].purposes;
 }
 
 - (void)testConsentAllNonEssentialsBeforeRefundHandlingKeepsBoth {
@@ -850,10 +867,48 @@
     XCTAssertEqualObjects([self setHandedToNativeFor:input], expected);
 }
 
+- (void)testConsentMixedArrayKeepsRecognizedPurpose {
+    NSSet *expected = [NSSet setWithObject:[PLYDataProcessingPurpose analytics]];
+
+    CDVConsentRun *run = [self runConsentWithCommandArguments:@[@[@"ANALYTICS", @42]]];
+    XCTAssertEqual(run.nativeCalls, (NSUInteger)1);
+    XCTAssertEqualObjects(run.purposes, expected);
+}
+
+- (void)testConsentRejectsNonArrayWithoutCallingNative {
+    NSArray *invalidArguments = @[@[], @[[NSNull null]], @[@42]];
+    for (NSArray *arguments in invalidArguments) {
+        CDVConsentRun *run = [self runConsentWithCommandArguments:arguments];
+        XCTAssertEqual(run.nativeCalls, (NSUInteger)0);
+        XCTAssertEqual(run.delegate.results.count, (NSUInteger)1);
+        XCTAssertEqualObjects(run.delegate.callbackIds.firstObject, @"consent");
+        XCTAssertEqualObjects(run.delegate.results.firstObject.status, @(CDVCommandStatus_ERROR));
+        XCTAssertEqualObjects(run.delegate.results.firstObject.keepCallback, @NO);
+        XCTAssertEqualObjects(run.delegate.results.firstObject.message,
+                              @"purposes must be an array containing at least one recognized purpose");
+    }
+}
+
+- (void)testConsentRejectsNonemptyInputWithoutRecognizedPurpose {
+    NSArray *invalidInputs = @[@[@"UNKNOWN"], @[@42]];
+    for (NSArray *input in invalidInputs) {
+        CDVConsentRun *run = [self runConsentWithCommandArguments:@[input]];
+        XCTAssertEqual(run.nativeCalls, (NSUInteger)0);
+        XCTAssertEqual(run.delegate.results.count, (NSUInteger)1);
+        XCTAssertEqualObjects(run.delegate.callbackIds.firstObject, @"consent");
+        XCTAssertEqualObjects(run.delegate.results.firstObject.status, @(CDVCommandStatus_ERROR));
+        XCTAssertEqualObjects(run.delegate.results.firstObject.keepCallback, @NO);
+        XCTAssertEqualObjects(run.delegate.results.firstObject.message,
+                              @"purposes must be an array containing at least one recognized purpose");
+    }
+}
+
 - (void)testConsentEmptyListReachesNativeToGrantEverythingBack {
     NSSet *empty = [NSSet set];
 
-    XCTAssertEqualObjects([self setHandedToNativeFor:@[]], empty);
+    CDVConsentRun *run = [self runConsentWithCommandArguments:@[@[]]];
+    XCTAssertEqual(run.nativeCalls, (NSUInteger)1);
+    XCTAssertEqualObjects(run.purposes, empty);
 }
 
 #pragma mark - emit
