@@ -7,8 +7,11 @@ import Purchasely
 extension CDVPurchasely {
     @objc(signPromotionalOffer:)
     func signPromotionalOffer(_ command: CDVInvokedUrlCommand) {
-        let storeProductId = command.argument(at: 0) as! String
-        let storeOfferId = command.argument(at: 1) as! String
+        guard let storeProductId = command.argument(at: 0) as? String,
+              let storeOfferId = command.argument(at: 1) as? String else {
+            failure(command, message: "storeProductId and storeOfferId are required")
+            return
+        }
 
         DispatchQueue.main.async {
             guard #available(iOS 12.2, *) else {
@@ -63,7 +66,10 @@ extension CDVPurchasely {
 
     @objc(isEligibleForIntroOffer:)
     func isEligibleForIntroOffer(_ command: CDVInvokedUrlCommand) {
-        let planVendorId = command.argument(at: 0) as! String
+        guard let planVendorId = command.argument(at: 0) as? String else {
+            failure(command, message: "planVendorId is required")
+            return
+        }
         Purchasely.plan(with: planVendorId) { plan in
             plan.isUserEligibleForIntroductoryOffer { isEligible in
                 self.success(command, bool: isEligible)

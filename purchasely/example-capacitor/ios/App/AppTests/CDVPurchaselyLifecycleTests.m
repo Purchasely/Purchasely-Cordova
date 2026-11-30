@@ -262,6 +262,64 @@
                    @"After reset, subsequent native callbacks must not target a stale JS callbackId.");
 }
 
+- (void)testMalformedRuntimeArgumentsReceiveTerminalCallbacks {
+    id plugin = [self runtimePluginBuiltTheCapacitorWay];
+    XCTAssertNotNil(plugin);
+    if (plugin == nil) { return; }
+
+    CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
+    [plugin setValue:delegate forKey:@"commandDelegate"];
+
+    NSArray<NSDictionary *> *cases = @[
+        @{ @"action": @"productWithIdentifier", @"arguments": @[], @"status": @(CDVCommandStatus_ERROR), @"message": @"productVendorId is required" },
+        @{ @"action": @"productWithIdentifier", @"arguments": @[[NSNull null]], @"status": @(CDVCommandStatus_ERROR), @"message": @"productVendorId is required" },
+        @{ @"action": @"productWithIdentifier", @"arguments": @[@42], @"status": @(CDVCommandStatus_ERROR), @"message": @"productVendorId is required" },
+        @{ @"action": @"planWithIdentifier", @"arguments": @[], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"planWithIdentifier", @"arguments": @[[NSNull null]], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"planWithIdentifier", @"arguments": @[@42], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"purchaseWithPlanVendorId", @"arguments": @[], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"purchaseWithPlanVendorId", @"arguments": @[[NSNull null]], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"purchaseWithPlanVendorId", @"arguments": @[@42], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"isEligibleForIntroOffer", @"arguments": @[], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"isEligibleForIntroOffer", @"arguments": @[[NSNull null]], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"isEligibleForIntroOffer", @"arguments": @[@42], @"status": @(CDVCommandStatus_ERROR), @"message": @"planVendorId is required" },
+        @{ @"action": @"signPromotionalOffer", @"arguments": @[], @"status": @(CDVCommandStatus_ERROR), @"message": @"storeProductId and storeOfferId are required" },
+        @{ @"action": @"signPromotionalOffer", @"arguments": @[[NSNull null], @"offer"], @"status": @(CDVCommandStatus_ERROR), @"message": @"storeProductId and storeOfferId are required" },
+        @{ @"action": @"signPromotionalOffer", @"arguments": @[@42, @"offer"], @"status": @(CDVCommandStatus_ERROR), @"message": @"storeProductId and storeOfferId are required" },
+        @{ @"action": @"signPromotionalOffer", @"arguments": @[@"product", [NSNull null]], @"status": @(CDVCommandStatus_ERROR), @"message": @"storeProductId and storeOfferId are required" },
+        @{ @"action": @"signPromotionalOffer", @"arguments": @[@"product", @42], @"status": @(CDVCommandStatus_ERROR), @"message": @"storeProductId and storeOfferId are required" },
+        @{ @"action": @"getBuiltInAttribute", @"arguments": @[], @"status": @(CDVCommandStatus_OK), @"message": [NSNull null] },
+        @{ @"action": @"getBuiltInAttribute", @"arguments": @[[NSNull null]], @"status": @(CDVCommandStatus_OK), @"message": [NSNull null] },
+        @{ @"action": @"getBuiltInAttribute", @"arguments": @[@42], @"status": @(CDVCommandStatus_OK), @"message": [NSNull null] },
+        @{ @"action": @"setDynamicOffering", @"arguments": @[], @"status": @(CDVCommandStatus_OK), @"message": @NO },
+        @{ @"action": @"setDynamicOffering", @"arguments": @[@"ref"], @"status": @(CDVCommandStatus_OK), @"message": @NO },
+        @{ @"action": @"setDynamicOffering", @"arguments": @[[NSNull null], @"plan"], @"status": @(CDVCommandStatus_OK), @"message": @NO },
+        @{ @"action": @"setDynamicOffering", @"arguments": @[@42, @"plan"], @"status": @(CDVCommandStatus_OK), @"message": @NO },
+        @{ @"action": @"setDynamicOffering", @"arguments": @[@"ref", [NSNull null]], @"status": @(CDVCommandStatus_OK), @"message": @NO },
+        @{ @"action": @"setDynamicOffering", @"arguments": @[@"ref", @42], @"status": @(CDVCommandStatus_OK), @"message": @NO },
+    ];
+
+    NSUInteger index = 0;
+    for (NSDictionary *testCase in cases) {
+        [delegate.results removeAllObjects];
+        [delegate.callbackIds removeAllObjects];
+        NSString *callbackId = [NSString stringWithFormat:@"malformed-%lu", (unsigned long)index++];
+        NSString *action = testCase[@"action"];
+        XCTAssertTrue([self invokeRuntimeAction:action plugin:plugin callbackId:callbackId arguments:testCase[@"arguments"]]);
+        XCTAssertEqual(delegate.results.count, (NSUInteger)1, @"%@ must resolve exactly once", action);
+        XCTAssertEqualObjects(delegate.callbackIds.firstObject, callbackId);
+        XCTAssertEqualObjects(delegate.results.firstObject.status, testCase[@"status"]);
+        XCTAssertEqualObjects(delegate.results.firstObject.keepCallback, @NO);
+
+        id expectedMessage = testCase[@"message"];
+        if (expectedMessage == [NSNull null]) {
+            XCTAssertNil(delegate.results.firstObject.message, @"%@ resolves with no value", action);
+        } else {
+            XCTAssertEqualObjects(delegate.results.firstObject.message, expectedMessage);
+        }
+    }
+}
+
 - (void)testCollectionsAreAllocatedOnTheCapacitorInitPath {
     CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
 

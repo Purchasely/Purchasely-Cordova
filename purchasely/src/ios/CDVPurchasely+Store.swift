@@ -56,7 +56,10 @@ extension CDVPurchasely {
 
     @objc(productWithIdentifier:)
     func productWithIdentifier(_ command: CDVInvokedUrlCommand) {
-        let vendorId = command.argument(at: 0) as! String
+        guard let vendorId = command.argument(at: 0) as? String else {
+            failure(command, message: "productVendorId is required")
+            return
+        }
         Purchasely.product(with: vendorId) { product in
             self.success(command, dictionary: product.asDictionary)
         } failure: { error in
@@ -66,7 +69,10 @@ extension CDVPurchasely {
 
     @objc(planWithIdentifier:)
     func planWithIdentifier(_ command: CDVInvokedUrlCommand) {
-        let vendorId = command.argument(at: 0) as! String
+        guard let vendorId = command.argument(at: 0) as? String else {
+            failure(command, message: "planVendorId is required")
+            return
+        }
         Purchasely.plan(with: vendorId) { plan in
             self.success(command, dictionary: plan.asDictionary)
         } failure: { error in
@@ -98,7 +104,10 @@ extension CDVPurchasely {
 
     @objc(purchaseWithPlanVendorId:)
     func purchaseWithPlanVendorId(_ command: CDVInvokedUrlCommand) {
-        let planVendorId = command.argument(at: 0) as! String
+        guard let planVendorId = command.argument(at: 0) as? String else {
+            failure(command, message: "planVendorId is required")
+            return
+        }
         let offerId = command.argument(at: 1) as? String
         let contentId = command.argument(at: 2) as? String
 

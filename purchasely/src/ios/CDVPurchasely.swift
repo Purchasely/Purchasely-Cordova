@@ -259,14 +259,16 @@ public class CDVPurchasely: CDVPlugin {
 
     @objc(allowDeeplink:)
     public func allowDeeplink(_ command: CDVInvokedUrlCommand) {
-        guard let value = command.argument(at: 0) as? NSNumber else { return }
-        Purchasely.allowDeeplink(value.boolValue)
+        let value = command.argument(at: 0)
+        let allow = (value as? NSNumber)?.boolValue ?? (value as? NSString)?.boolValue ?? false
+        Purchasely.allowDeeplink(allow)
     }
 
     @objc(allowCampaigns:)
     public func allowCampaigns(_ command: CDVInvokedUrlCommand) {
-        guard let value = command.argument(at: 0) as? NSNumber else { return }
-        Purchasely.allowCampaigns(value.boolValue)
+        let value = command.argument(at: 0)
+        let allow = (value as? NSNumber)?.boolValue ?? (value as? NSString)?.boolValue ?? false
+        Purchasely.allowCampaigns(allow)
     }
 
     @objc(setThemeMode:)
@@ -496,7 +498,10 @@ public class CDVPurchasely: CDVPlugin {
 
     @objc(getBuiltInAttribute:)
     public func getBuiltInAttribute(_ command: CDVInvokedUrlCommand) {
-        guard let key = command.argument(at: 0) as? String else { return }
+        guard let key = command.argument(at: 0) as? String else {
+            success(command)
+            return
+        }
         guard let value = cordovaDateValue(builtInAttributeValue(for: key)) else {
             success(command)
             return
@@ -592,7 +597,10 @@ public class CDVPurchasely: CDVPlugin {
     @objc(setDynamicOffering:)
     public func setDynamicOffering(_ command: CDVInvokedUrlCommand) {
         guard let reference = command.argument(at: 0) as? String,
-              let planVendorId = command.argument(at: 1) as? String else { return }
+              let planVendorId = command.argument(at: 1) as? String else {
+            success(command, bool: false)
+            return
+        }
         let offerVendorId = command.argument(at: 2) as? String
         let billingPlanType = PLYBillingPlanType(rawValue: (command.argument(at: 3) as? NSNumber)?.intValue ?? 0) ?? .unspecified
         Purchasely.setDynamicOffering(
