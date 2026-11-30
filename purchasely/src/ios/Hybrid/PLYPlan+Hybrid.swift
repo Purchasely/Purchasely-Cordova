@@ -40,4 +40,9 @@ extension PLYPlan {
         }
         return body
     }
+
+    @objc(asDictionary)
+    public func asDictionaryForObjectiveC() -> [String: Any] {
+        asDictionary
+    }
 }

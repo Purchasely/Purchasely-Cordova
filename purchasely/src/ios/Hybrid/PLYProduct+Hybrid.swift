@@ -10,4 +10,9 @@ extension PLYProduct {
         if let name { body["name"] = name }
         return body
     }
+
+    @objc(asDictionary)
+    public func asDictionaryForObjectiveC() -> [String: Any] {
+        asDictionary
+    }
 }

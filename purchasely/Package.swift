@@ -46,7 +46,7 @@ let package = Package(
     products: [
         .library(
             name: "@purchasely/cordova-plugin-purchasely",
-            targets: ["PurchaselyCordovaPlugin"]
+            targets: ["PurchaselyCordovaPlugin", "PurchaselyCordovaPluginSwift"]
         )
     ],
     dependencies: [
@@ -61,6 +61,15 @@ let package = Package(
     targets: [
         .target(
             name: "PurchaselyCordovaPlugin",
+            dependencies: [
+                .product(name: "Cordova", package: "cordova-ios"),
+                .product(name: "Purchasely", package: "Purchasely-iOS")
+            ],
+            path: "src/ios/LegacyModule",
+            publicHeadersPath: "include"
+        ),
+        .target(
+            name: "PurchaselyCordovaPluginSwift",
             dependencies: [
                 .product(name: "Cordova", package: "cordova-ios"),
                 .product(name: "Purchasely", package: "Purchasely-iOS")

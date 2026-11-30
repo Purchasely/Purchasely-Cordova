@@ -87,3 +87,19 @@ private extension PLYUserAttributeSource {
         }
     }
 }
+
+@objc(PLYUserAttributeTypeHelper)
+public final class PLYUserAttributeTypeHelper: NSObject {
+    @objc(stringFromUserAttributeType:)
+    public static func stringFromUserAttributeType(_ type: PLYUserAttributeType) -> String? {
+        type.cordovaWireValue
+    }
+}
+
+@objc(PLYUserAttributeSourceHelper)
+public final class PLYUserAttributeSourceHelper: NSObject {
+    @objc(stringFromUserAttributeSource:)
+    public static func stringFromUserAttributeSource(_ source: PLYUserAttributeSource) -> String? {
+        source.cordovaWireValue
+    }
+}

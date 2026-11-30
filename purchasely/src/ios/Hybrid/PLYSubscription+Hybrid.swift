@@ -22,4 +22,9 @@ extension PLYSubscription {
         }
         return result
     }
+
+    @objc(asDictionary)
+    public func asDictionaryForObjectiveC() -> [String: Any] {
+        asDictionary
+    }
 }

@@ -9,4 +9,9 @@ extension PLYPresentationPlan {
         if let planVendorId { body["planVendorId"] = planVendorId }
         return body
     }
+
+    @objc(asDictionary)
+    public func asDictionaryForObjectiveC() -> [String: Any] {
+        asDictionary
+    }
 }
