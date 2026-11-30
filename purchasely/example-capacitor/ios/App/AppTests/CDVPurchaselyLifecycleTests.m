@@ -33,6 +33,7 @@
 @interface CDVFakeCommandDelegate : NSObject <CDVCommandDelegate>
 @property (nonatomic, strong) NSMutableArray<CDVPluginResult *> *results;
 @property (nonatomic, strong) NSMutableArray<NSString *> *callbackIds;
+@property (nonatomic, strong) XCTestExpectation *nextSendExpectation;
 @end
 
 @interface CDVFakePresentation : NSObject <PLYPresentation>
@@ -69,6 +70,9 @@
 - (void)sendPluginResult:(CDVPluginResult *)result callbackId:(NSString *)callbackId {
     [self.results addObject:result];
     [self.callbackIds addObject:callbackId ?: @""];
+    XCTestExpectation *expectation = self.nextSendExpectation;
+    self.nextSendExpectation = nil;
+    [expectation fulfill];
 }
 
 - (NSDictionary *)settings { return @{}; }
@@ -225,13 +229,11 @@
 
     [delegate.results removeAllObjects];
     [delegate.callbackIds removeAllObjects];
+    // The native action intentionally resolves on the main queue. Observe the delegate's
+    // actual send instead of polling its result array while the hosted sample is starting.
+    XCTestExpectation *exposedErrorArrived = [self expectationWithDescription:@"missing exposed result sent"];
+    delegate.nextSendExpectation = exposedErrorArrived;
     XCTAssertTrue([self invokeRuntimeAction:@"exposed" plugin:plugin callbackId:@"missing-exposed" arguments:@[[NSNull null]]]);
-    // The legacy implementation deliberately resolves loaded-presentation actions on
-    // the main queue. Let that callback reach the fake Cordova delegate before asserting
-    // its terminal result; a synchronous assertion here would make a timing change look
-    // like an error-contract change.
-    XCTNSPredicateExpectation *exposedErrorArrived = [[XCTNSPredicateExpectation alloc]
-        initWithPredicate:[NSPredicate predicateWithFormat:@"results.@count > 0"] object:delegate];
     [self waitForExpectations:@[exposedErrorArrived] timeout:5];
     [self assertOneTerminalErrorFrom:delegate callbackId:@"missing-exposed"];
 
