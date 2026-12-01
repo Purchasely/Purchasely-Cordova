@@ -4,6 +4,8 @@ export function addEventListener(success: any, error: any): void;
 export function addEventsListener(success: any, error: any): void;
 export function addWebRedemptionListener(success: any, error: any): void;
 export function removeWebRedemptionListener(): void;
+export function addUserSubscriptionStatusListener(success: any, error: any): void;
+export function removeUserSubscriptionStatusListener(): void;
 export function addUserAttributeListener(success: any, error: any): void;
 export function removeUserAttributeListener(): void;
 export function removeEventListener(): void;
@@ -18,6 +20,9 @@ export function allowCampaigns(allow: any): void;
 export function setDefaultPresentationDismissHandler(success: any, error: any): void;
 export function removeDefaultPresentationDismissHandler(): void;
 export function synchronize(success: any, error: any): void;
+export function exposed(presentation: any, success: any, error: any): void;
+export function clientPresentationDisplayed(presentation: any, success: any, error: any): void;
+export function clientPresentationClosed(presentation: any, success: any, error: any): void;
 export namespace presentation {
     export function placement(placementId: any): PLYPresentationBuilder;
     export function screen(screenId: any): PLYPresentationBuilder;
@@ -119,6 +124,7 @@ export namespace DataProcessingPurpose {
     let personalization: string;
     let thirdPartyIntegrations: string;
     let refundHandling: string;
+    let supportInvestigation: string;
 }
 export namespace PurchaseResult {
     let PURCHASED: number;
