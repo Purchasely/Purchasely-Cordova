@@ -13,6 +13,8 @@
             <feature name="Purchasely">
               <param name="ios-package" value="CDVPurchasely" />
             </feature>
+            <!-- cordova-ios 7 sets SWIFT_VERSION only from this preference; the app config.xml overrides it -->
+            <preference name="SwiftVersion" value="5" />
         </config-file>
         <header-file src="src/ios/CDVPurchasely.h" />
         <header-file src="src/ios/CDVPurchasely+Events.h" />
