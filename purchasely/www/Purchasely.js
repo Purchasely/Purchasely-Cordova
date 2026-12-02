@@ -883,11 +883,9 @@ exports.LogLevel = {
 	ERROR: 3,
 }
 
-// WARNING: this list, iOS's CordovaPLYAttribute typedef, and Android's CordovaPLYAttribute
-// enum class must be kept in strictly identical declaration order across all 3. The bridge
-// matches an attribute by ordinal/symbol POSITION (not by the real native SDK's raw value,
-// which does churn -- see the native PLYAttribute/Attribute enums), so appending a new
-// attribute here always requires the matching append, in the same position, on both natives.
+// WARNING: these Cordova IDs must stay aligned with the iOS and Android bridge mappings.
+// The bridge maps by ordinal/symbol position, not by the native SDK enum raw value, which
+// can change independently. Appending an attribute here requires matching mappings on both natives.
 exports.Attribute = {
   FIREBASE_APP_INSTANCE_ID: 0,
   AIRSHIP_CHANNEL_ID: 1,
