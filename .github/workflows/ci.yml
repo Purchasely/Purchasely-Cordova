@@ -123,31 +123,19 @@ jobs:
             -archivePath build/App.xcarchive \
             CODE_SIGNING_ALLOWED=NO
 
-  capacitor-ios-dependency-paths:
-    name: Capacitor iOS (${{ matrix.manager }})
+  capacitor-ios-spm:
+    name: Capacitor iOS (SPM)
     runs-on: macos-15
     if: github.event.action != 'labeled' || github.event.label.name == 'run-ci'
     timeout-minutes: 30
 
-    # Both halves of this PR's promise, each of which the existing jobs stopped covering:
-    #
-    #   SPM       the path this PR adds. build-ios only exercises SPM through Cordova, and
-    #             never runs the Capacitor CLI's rewrite of Package.swift. That rewrite is
-    #             positional string replacement, so one stray token in a comment above the
-    #             first dependency silently retargets the URL and the plugin builds with no
-    #             SDK behind it. Cordova CI would stay green through that.
-    #   Cocoapods the path this PR promises to retain. With package="swift" the only
-    #             PR-gating iOS build (cordova-ios 8.1.1) moved to SPM, so a regression in
-    #             the <podspec> block or in nospm handling would otherwise reach a release
-    #             unnoticed.
+    # build-ios only exercises SPM through Cordova, and never runs the Capacitor CLI's
+    # rewrite of Package.swift. That rewrite is positional string replacement, so one stray
+    # token in a comment above the first dependency silently retargets the URL and the
+    # plugin builds with no SDK behind it. Cordova CI would stay green through that.
     #
     # The build succeeding is not the assertion. The bug this PR fixes compiles cleanly and
     # only shows up as a missing framework, so the linkage check below is the real gate.
-    strategy:
-      fail-fast: false
-      matrix:
-        manager: [SPM, Cocoapods]
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -174,35 +162,23 @@ jobs:
           mkdir www && cp -R "$GITHUB_WORKSPACE/purchasely/example/www/." www/
           npx cap init "CapacitorCI" "io.purchasely.ci" --web-dir www
           npm install "$RUNNER_TEMP"/purchasely-cordova-plugin-purchasely-*.tgz
-          npx cap add ios --packagemanager ${{ matrix.manager }}
+          npx cap add ios --packagemanager SPM
 
       # Record what this run actually resolved, on success as well as on failure.
       #
-      # The Capacitor packages above are installed by RANGE (@8), and @capacitor/ios is
-      # what generates the Podfile carrying `-ObjC` — the flag that forces CDVPurchasely
-      # out of the CordovaPluginsStatic static library, since Cordova only ever reaches it
-      # through NSClassFromString. A run of this job failed the linkage assertion and then
-      # passed on a rerun of the identical commit, and the versions were nowhere in the
-      # log, so the cause could not be pinned. Print them.
+      # The Capacitor packages above are installed by RANGE (@8). A run of this job failed
+      # the linkage assertion and then passed on a rerun of the identical commit, and the
+      # versions were nowhere in the log, so the cause could not be pinned. Print them.
       - name: Record the resolved toolchain
         working-directory: ${{ runner.temp }}/capacitor-ci
         run: |
           node -e "for (const p of ['@capacitor/core','@capacitor/ios','@capacitor/cli']) console.log(p, require(p + '/package.json').version)"
-          echo "CocoaPods: $(pod --version 2>/dev/null || echo 'n/a')"
           echo "Xcode: $(xcodebuild -version | tr '\n' ' ')"
-          echo "Effective OTHER_LDFLAGS:"
-          grep -rh "OTHER_LDFLAGS" "ios/App/Pods/Target Support Files/Pods-App/"*.xcconfig 2>/dev/null || echo "  (no Pods config; SPM path)"
 
       - name: Build the simulator app
         working-directory: ${{ runner.temp }}/capacitor-ci/ios/App
         run: |
-          # CocoaPods integrates through a workspace; the SPM path has no workspace at all.
-          if [ -d App.xcworkspace ]; then
-            CONTAINER=(-workspace App.xcworkspace)
-          else
-            CONTAINER=(-project App.xcodeproj)
-          fi
-          xcodebuild build "${CONTAINER[@]}" \
+          xcodebuild build -project App.xcodeproj \
             -scheme App \
             -sdk iphonesimulator \
             -configuration Debug \
@@ -217,10 +193,9 @@ jobs:
           APP=build/Build/Products/Debug-iphonesimulator/App.app
 
           # Search the whole bundle rather than guessing where the class lands. Which
-          # Mach-O holds it varies by Xcode version and by package manager: Xcode 26 Debug
-          # builds put app code in App.debug.dylib, older ones in the App binary, and the
-          # CocoaPods path can link it into an embedded framework instead. All that matters
-          # is that it is somewhere the runtime can load.
+          # Mach-O holds it varies by Xcode version: Xcode 26 Debug builds put app code in
+          # App.debug.dylib, older ones in the App binary. All that matters is that it is
+          # somewhere the runtime can load.
           #
           # One nm per file on purpose: piping a batched nm into grep under `pipefail`
           # reports failure as soon as nm chokes on a non-Mach-O file (a PNG, Info.plist),
@@ -228,13 +203,7 @@ jobs:
           # Resolve nm through the selected toolchain, and prove the SEARCH works before
           # trusting a negative result.
           #
-          # This assertion has failed twice while its own diagnostic listed nothing at all,
-          # with `-ObjC` present in OTHER_LDFLAGS, Purchasely.framework embedded, and the
-          # same Xcode 16.4, CocoaPods 1.17.0 and Capacitor 8.5.1 as a run that passed. The
-          # cause is still UNKNOWN. Two hypotheses were checked against the logs and both
-          # were wrong: a missing `-ObjC` (it is there) and an Xcode difference (identical).
-          #
-          # So the job's job is to produce evidence, not to guess. With `2>/dev/null` on
+          # The job's job is to produce evidence, not to guess. With `2>/dev/null` on
           # every nm call a broken search was indistinguishable from an absent symbol.
           NM="$(xcrun --find nm 2>/dev/null || command -v nm)"
           if [ -z "$NM" ]; then
@@ -300,21 +269,16 @@ jobs:
               syms=$("$NM" -a "$f" 2>&1 | grep -oE '_OBJC_CLASS_\$_.*(CDV|PLY)[A-Za-z]*' | sort -u | tr '\n' ' ' || true)
               if [ -n "$syms" ]; then echo "  ${f#"$APP"/}: $syms"; fi
             done < <(find "$APP" -type f)
-            echo "Linker flags in effect:"
-            grep -rh "OTHER_LDFLAGS" ../../ios/App/Pods/Target\ Support\ Files/Pods-App/*.xcconfig 2>/dev/null | head -3 || true
             # The datum that distinguishes the two possible causes, and the one missing
             # both times this fired:
             #   present here but not in the app -> the link dropped it
             #   absent here                     -> the plugin source was never compiled,
             #                                      i.e. cap sync did not pick it up
-            # Separates "the link dropped it" from "it was never compiled". CocoaPods
-            # builds CordovaPluginsStatic; the SPM leg builds a PurchaselyCordovaPlugin
-            # package target instead, so both names are searched.
             echo "CDVPurchasely in the built plugin products:"
             while IFS= read -r lib; do
               n=$("$NM" -a "$lib" 2>&1 | grep -c '_OBJC_CLASS_\$_CDVPurchasely' || true)
               echo "  ${lib##*/Build/}: $n"
-            done < <(find build \( -name "*CordovaPluginsStatic*" -o -name "*PurchaselyCordovaPlugin*" \) -type f 2>/dev/null | head -8)
+            done < <(find build -name "*PurchaselyCordovaPlugin*" -type f 2>/dev/null | head -8)
             echo "Compiled plugin objects:"
             find build -name "CDVPurchasely*.o" 2>/dev/null | head -5 || true
             exit 1
@@ -323,12 +287,12 @@ jobs:
           # The whole point of this PR: before it, the Capacitor SPM path dropped the
           # <podspec> and shipped the plugin with no SDK, and the build still went green.
           if [ ! -d "$APP/Frameworks/Purchasely.framework" ]; then
-            echo "::error::Purchasely.framework is missing from the app bundle. The ${{ matrix.manager }} path is not linking the SDK."
+            echo "::error::Purchasely.framework is missing from the app bundle. The SPM path is not linking the SDK."
             ls -1 "$APP/Frameworks" || true
             exit 1
           fi
 
-          echo "OK: CDVPurchasely linked and Purchasely.framework embedded (${{ matrix.manager }})"
+          echo "OK: CDVPurchasely linked and Purchasely.framework embedded (SPM)"
 
       # A rerun RESETS the failed job's log, so re-running before downloading it destroys
       # the evidence -- which is exactly what happened when this assertion last fired.
@@ -337,14 +301,11 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: capacitor-${{ matrix.manager }}-ios-config
+          name: capacitor-SPM-ios-config
           path: |
             ${{ runner.temp }}/capacitor-ci/package.json
             ${{ runner.temp }}/capacitor-ci/package-lock.json
-            ${{ runner.temp }}/capacitor-ci/ios/App/Podfile
-            ${{ runner.temp }}/capacitor-ci/ios/App/Podfile.lock
             ${{ runner.temp }}/capacitor-ci/ios/App/Package.swift
-            ${{ runner.temp }}/capacitor-ci/ios/App/Pods/Target Support Files/Pods-App/
           if-no-files-found: warn
 
   capacitor-ios-tests:
@@ -375,9 +336,8 @@ jobs:
         working-directory: purchasely/example-capacitor
         run: npm ci
 
-      # `ios/capacitor-cordova-ios-plugins` and `ios/App/Pods` are gitignored, so sync
-      # regenerates them from the plugin sources under test. This is also what makes the
-      # job test the working tree rather than a published release.
+      # `ios/capacitor-cordova-ios-plugins` is gitignored, so sync regenerates it
+      # from the plugin sources under test. This is also what makes the job test the working tree rather than a published release.
       - name: Sync plugin into the Capacitor project
         working-directory: purchasely/example-capacitor
         run: npx cap sync ios

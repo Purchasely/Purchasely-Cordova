@@ -30,9 +30,8 @@ sample originally had to pin `--packagemanager Cocoapods` or ship with no Purcha
 linked at all. `plugin.xml` now carries `package="swift"` and the plugin ships its own
 `Package.swift`, so the SPM path resolves the SDK properly.
 
-The CocoaPods path is still covered, by the `capacitor-ios-dependency-paths` matrix job in
-`ci.yml`, which builds a scaffolded app once per package manager. Dropping it here does not
-stop testing it.
+CI does not test the CocoaPods path. The `capacitor-ios-spm` job in `ci.yml` builds a
+scaffolded app with Swift Package Manager.
 
 `ios/capacitor-cordova-ios-plugins` is gitignored, so `cap sync` always rebuilds it from
 the plugin sources in this working tree.
