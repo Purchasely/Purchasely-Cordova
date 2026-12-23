@@ -328,6 +328,36 @@ Purchasely.addUserSubscriptionStatusListener((status) => {
 - The events `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED` carry `experiment_id` and `experiment_variant_id` in `properties`.
 - `getBuiltInAttributes()` and `getBuiltInAttribute(key)` return `ply_experiments` as a list of objects on both platforms. They return `ply_holdout` as an object after the SDK has stored a holdout value.
 
+## What is new in 6.4.0
+
+Full changelog available at https://docs.purchasely.com/changelog.
+
+### Forms
+
+Screens can contain text fields and forms. `Purchasely.addFormListener(success, error)` gives you the answers
+when the user submits a form or validates a quiz. A second call replaces the callback.
+`Purchasely.removeFormListener()` stops it.
+
+```js
+Purchasely.addFormListener(({ formId, values, presentation }) => {
+  // values: { email: 'a@b.co', newsletter: true, goals: ['run', 'swim'] }
+});
+```
+
+A text field gives a string. A selected option gives its value: a boolean when the value is `true` or `false` (a
+switch or a radio button), else a string. So a switch with custom values gives a string. A question with several
+answers gives an array of strings. A field that is empty or hidden has no key. The next actions of the button do not wait for the callback.
+
+### Other changes
+
+- `Purchasely.Attribute.PIANO_VISITOR_ID` links Purchasely with Piano Analytics. It replaces `AT_INTERNET_ID_CLIENT`, which is deprecated.
+- The event `OPTIONS_VALIDATED` carries `component_name` in `properties`.
+- `userLogin` with another user while one is logged in now logs the first user out and clears their user attributes. Set the attributes of the new user after `userLogin`.
+- `getBuiltInAttributes()` returns `ply_campaigns`, a list of objects. It replaces `ply_experiments`, `ply_number_of_campaigns_displayed`, `ply_campaigns_first_displayed_at`, `ply_campaigns_last_displayed_at` and `ply_campaigns_last_display_session_number`, which are no longer returned.
+- The SDK no longer saves the answers given in a screen as user attributes when the user refuses the `personalization` purpose.
+- iOS: closing a flow sends one `PRESENTATION_CLOSED`, not one for each step.
+- iOS: campaigns that SDK events trigger no longer depend on the `analytics` consent. To stop campaigns, refuse `campaigns`.
+
 ## Data processing consent
 
 Tell the SDK which data processing purposes the user refuses. The native SDK persists the

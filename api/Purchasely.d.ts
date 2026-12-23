@@ -6,6 +6,8 @@ export function addWebRedemptionListener(success: any, error: any): void;
 export function removeWebRedemptionListener(): void;
 export function addUserSubscriptionStatusListener(success: any, error: any): void;
 export function removeUserSubscriptionStatusListener(): void;
+export function addFormListener(success: any, error: any): void;
+export function removeFormListener(): void;
 export function addUserAttributeListener(success: any, error: any): void;
 export function removeUserAttributeListener(): void;
 export function removeEventListener(): void;
@@ -111,6 +113,7 @@ export namespace Attribute {
     let ONESIGNAL_EXTERNAL_ID: number;
     let BATCH_CUSTOM_USER_ID: number;
     let ONESIGNAL_USER_ID: number;
+    let PIANO_VISITOR_ID: number;
 }
 export namespace DataProcessingLegalBasis {
     let essential: string;

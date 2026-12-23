@@ -300,7 +300,7 @@ describe('Purchasely', () => {
           expect.any(Function),
           'Purchasely',
           'start',
-          [{ apiKey: 'API_KEY', sdkVersion: '6.3.0' }]
+          [{ apiKey: 'API_KEY', sdkVersion: '6.4.0' }]
         );
       } finally {
         metadata['cordova-plugin-purchasely'] = original;
@@ -761,6 +761,40 @@ describe('Purchasely', () => {
         expect.any(Function),
         'Purchasely',
         'removeUserSubscriptionStatusListener',
+        []
+      );
+    });
+  });
+
+  describe('addFormListener / removeFormListener (6.4.0)', () => {
+    it('gives every form, with the presentation in the documented shape', () => {
+      const success = jest.fn();
+      const error = jest.fn();
+      const values = { email: 'a@b.co', newsletter: true, goals: ['run', 'swim'] };
+
+      Purchasely.addFormListener(success, error);
+      expect(mockExec).toHaveBeenCalledWith(expect.any(Function), error, 'Purchasely', 'addFormListener', []);
+      const onForm = mockExec.mock.calls[mockExec.mock.calls.length - 1][0];
+      onForm({ formId: 'form_1', values, presentation: { id: 'pres_1', screenId: 'pres_1', type: 0 } });
+      onForm({ formId: 'form_1', values: {}, presentation: null });
+
+      expect(success).toHaveBeenNthCalledWith(1, {
+        formId: 'form_1',
+        values,
+        presentation: expect.objectContaining({ screenId: 'pres_1', type: 0, placementId: null })
+      });
+      expect(success.mock.calls[0][0].presentation).not.toHaveProperty('id');
+      expect(success).toHaveBeenNthCalledWith(2, { formId: 'form_1', values: {}, presentation: null });
+    });
+
+    it('calls the remove action', () => {
+      Purchasely.removeFormListener();
+
+      expect(mockExec).toHaveBeenCalledWith(
+        expect.any(Function),
+        expect.any(Function),
+        'Purchasely',
+        'removeFormListener',
         []
       );
     });
