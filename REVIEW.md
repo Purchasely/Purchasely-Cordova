@@ -185,8 +185,8 @@ Publication facts:
 
 ### Checks of this repo
 
-- **CI on the head commit:** `ci.yml` has 7 jobs: Unit Tests, Build iOS, Capacitor iOS (SPM and
-  CocoaPods), Capacitor iOS Native Tests, Build Android, Android Bridge Unit Tests, Validate
+- **CI on the head commit:** `ci.yml` has 7 jobs: Unit Tests, Build iOS, Capacitor iOS (SPM),
+  Capacitor iOS Native Tests, Build Android, Android Bridge Unit Tests, Validate
   Version Consistency. It runs when a PR opens, reopens or becomes ready for review, and on the
   `run-ci` label. A push to an open PR does not start it, so the new head commit has no check.
   After each push, add the `run-ci` label. The Unit Tests job removes the label. On a fork or

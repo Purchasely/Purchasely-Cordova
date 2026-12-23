@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Overview
 
-Purchasely Cordova SDK: a bridge that exposes the native Purchasely SDKs (iOS App Store, Android Google Play, Huawei, Amazon) to JavaScript. It also loads in Capacitor (iOS SPM and CocoaPods paths are tested in CI).
+Purchasely Cordova SDK: a bridge that exposes the native Purchasely SDKs (iOS App Store, Android Google Play, Huawei, Amazon) to JavaScript. It also loads in Capacitor (CI tests the iOS SPM path only).
 
 Two npm packages:
 - `@purchasely/cordova-plugin-purchasely` in `purchasely/` (iOS + Android)
@@ -76,7 +76,7 @@ Do not test:
 
 ## CI
 
-- `ci.yml`: Unit Tests, Build iOS, Capacitor iOS (per package manager), Capacitor iOS Native Tests, Build Android, Android Bridge Unit Tests, Validate Version Consistency. Runs on PR open and on demand with the `run-ci` label or `workflow_dispatch`.
+- `ci.yml`: Unit Tests, Build iOS, Capacitor iOS (SPM), Capacitor iOS Native Tests, Build Android, Android Bridge Unit Tests, Validate Version Consistency. Runs on PR open and on demand with the `run-ci` label or `workflow_dispatch`.
 - `publish.yml`: on GitHub release, runs CI then publishes both packages. Tags `X.Y.Z-*` go to npm `next`, stable tags to `latest`. Mark RC releases as pre-release.
 - `e2e-android.yml`, `e2e-ios.yml`: device E2E (Appium + WebdriverIO) against the real backend, not part of `ci.yml`. See `purchasely/example/e2e/README.md`.
 
