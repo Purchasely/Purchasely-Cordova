@@ -261,7 +261,13 @@ exports.removeUserSubscriptionStatusListener = function () {
 // The next actions of the button (for example, close) do not wait for the callback.
 // A second call replaces the callback.
 exports.addFormListener = function (success, error) {
-    exec(success, error, 'Purchasely', 'addFormListener', []);
+    exec(function (form) {
+        success({
+            formId: form.formId,
+            values: form.values,
+            presentation: normalizePresentation(form.presentation)
+        });
+    }, error, 'Purchasely', 'addFormListener', []);
 };
 
 // Purchasely 6.4.0: stop receiving the forms.
