@@ -77,7 +77,7 @@ exports.start = function (options, success, error) {
     var opts = options || {};
     var cordovaSdkVersion = cordova.define.moduleMap['cordova/plugin_list'].exports['metadata']['cordova-plugin-purchasely']
     if(!cordovaSdkVersion) {
-        cordovaSdkVersion = "6.3.0";
+        cordovaSdkVersion = "6.4.0";
     }
     opts.sdkVersion = cordovaSdkVersion;
     exec(success, error, 'Purchasely', 'start', [opts]);
@@ -248,6 +248,24 @@ exports.addUserSubscriptionStatusListener = function (success, error) {
 // Purchasely 6.3.0: stop receiving the user subscription status.
 exports.removeUserSubscriptionStatusListener = function () {
     exec(() => {}, defaultError, 'Purchasely', 'removeUserSubscriptionStatusListener', []);
+};
+
+// Purchasely 6.4.0: the forms of your screens. success receives, once for each valid submit
+// (a quiz that the user validates is a form too):
+//   { formId, values, presentation }
+//   values        The answers, by field name: a Bool for a switch, an Array of String for a
+//                 question with several answers, a String for any other field. A field that is
+//                 empty, hidden or has no selection has no key.
+//   presentation  The screen that sent the form, or null.
+// The next actions of the button (for example, close) do not wait for the callback.
+// A second call replaces the callback.
+exports.addFormListener = function (success, error) {
+    exec(success, error, 'Purchasely', 'addFormListener', []);
+};
+
+// Purchasely 6.4.0: stop receiving the forms.
+exports.removeFormListener = function () {
+    exec(() => {}, defaultError, 'Purchasely', 'removeFormListener', []);
 };
 
 exports.addUserAttributeListener = function(success, error) {
@@ -898,7 +916,7 @@ exports.Attribute = {
   SENDINBLUE_USER_EMAIL: 8,
   ITERABLE_USER_EMAIL: 9,
   ITERABLE_USER_ID: 10,
-  AT_INTERNET_ID_CLIENT: 11,
+  AT_INTERNET_ID_CLIENT: 11, // deprecated, use PIANO_VISITOR_ID
   MPARTICLE_USER_ID: 12,
   CUSTOMERIO_USER_ID: 13,
   CUSTOMERIO_USER_EMAIL: 14,
@@ -909,6 +927,7 @@ exports.Attribute = {
   ONESIGNAL_EXTERNAL_ID: 19,
   BATCH_CUSTOM_USER_ID: 20,
   ONESIGNAL_USER_ID: 21, // ENM-02 / REC-11
+  PIANO_VISITOR_ID: 22,
 }
 
 exports.DataProcessingLegalBasis = {

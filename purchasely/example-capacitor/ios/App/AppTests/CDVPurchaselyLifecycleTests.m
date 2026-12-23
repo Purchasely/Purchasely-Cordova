@@ -119,6 +119,10 @@
 - (void)onUserAttributeSetWithKey:(NSString *)key type:(PLYUserAttributeType)type value:(id)value source:(PLYUserAttributeSource)source;
 @end
 
+@interface CDVPurchasely (FormCallback)
+- (void)onFormSubmittedWithFormId:(NSString *)formId values:(NSDictionary<NSString *, id> *)values presentation:(id<PLYPresentation>)presentation;
+@end
+
 @interface CDVPurchaselyLifecycleTests : XCTestCase
 @end
 
@@ -202,7 +206,7 @@
     // are passed through presentationHandleCall(), whose action is selected by the public
     // exposed()/clientPresentation*() callers.
     NSArray<NSString *> *jsActions = @[
-        @"addEventsListener", @"addUserAttributeListener", @"addUserSubscriptionStatusListener",
+        @"addEventsListener", @"addFormListener", @"removeFormListener", @"addUserAttributeListener", @"addUserSubscriptionStatusListener",
         @"addWebRedemptionListener", @"allProducts", @"allowCampaigns", @"allowDeeplink",
         @"backPresentation", @"clearBuiltInAttributes", @"clearDynamicOfferings", @"clearUserAttribute",
         @"clearUserAttributes", @"closeAllScreens", @"completeActionInterceptor", @"decrementUserAttribute",
@@ -1043,6 +1047,27 @@
     XCTAssertEqualObjects(delegate.results.firstObject.message,
                           (@{ @"event": @"presented", @"error": @"display failed" }));
     XCTAssertEqualObjects(delegate.results.firstObject.keepCallback, @YES);
+}
+
+- (void)testFormListenerDeliversTheValuesUntilRemoved {
+    CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
+    CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
+    plugin.commandDelegate = delegate;
+    [plugin addFormListener:[self runtimeCommand:@"addFormListener" callbackId:@"form-stream" arguments:@[]]];
+
+    NSDictionary *values = @{ @"email": @"a@b.co", @"newsletter": @YES, @"goals": @[@"run", @"swim"] };
+    [plugin onFormSubmittedWithFormId:@"form_1" values:values presentation:nil];
+
+    XCTAssertEqual(delegate.results.count, (NSUInteger)1);
+    XCTAssertEqualObjects(delegate.callbackIds.firstObject, @"form-stream");
+    XCTAssertEqualObjects(delegate.results.firstObject.message,
+                          (@{ @"formId": @"form_1", @"values": values, @"presentation": [NSNull null] }));
+    XCTAssertEqualObjects(delegate.results.firstObject.keepCallback, @YES);
+
+    [plugin removeFormListener:[self runtimeCommand:@"removeFormListener" callbackId:@"remove" arguments:@[]]];
+    NSUInteger sent = delegate.results.count;
+    [plugin onFormSubmittedWithFormId:@"form_1" values:values presentation:nil];
+    XCTAssertEqual(delegate.results.count, sent);
 }
 
 - (void)testUserAttributeListenerPreservesLegacyIntWidth {

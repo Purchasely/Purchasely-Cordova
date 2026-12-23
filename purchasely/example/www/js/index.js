@@ -152,6 +152,10 @@ function onPurchaselySdkReady() {
 		console.log(error);
 	});
 
+	Purchasely.addFormListener((form) => {
+		console.log('Form submitted', form.formId, JSON.stringify(form.values));
+	});
+
 	Purchasely.addUserAttributeListener((attribute) => {
 		if (attribute.action == Purchasely.UserAttributeAction.ADD) {
 			console.log("ADD Attribute: " + attribute.key)
@@ -194,7 +198,7 @@ function onPurchaselySdkReady() {
 	Purchasely.setAttribute(Purchasely.Attribute.SENDINBLUE_USER_EMAIL, "sendinblue_user_email");
 	Purchasely.setAttribute(Purchasely.Attribute.ITERABLE_USER_EMAIL, "iterable_user_email");
 	Purchasely.setAttribute(Purchasely.Attribute.ITERABLE_USER_ID, "iterable_user_id");
-	Purchasely.setAttribute(Purchasely.Attribute.AT_INTERNET_ID_CLIENT, "at_internet_id_client");
+	Purchasely.setAttribute(Purchasely.Attribute.PIANO_VISITOR_ID, "piano_visitor_id");
 	Purchasely.setAttribute(Purchasely.Attribute.MPARTICLE_USER_ID, "mparticle_user_id");
 	Purchasely.setAttribute(Purchasely.Attribute.CUSTOMERIO_USER_ID, "customerio_user_id");
 	Purchasely.setAttribute(Purchasely.Attribute.CUSTOMERIO_USER_EMAIL, "customerio_user_email");

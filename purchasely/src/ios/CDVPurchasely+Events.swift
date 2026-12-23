@@ -4,7 +4,7 @@ import Cordova
 #endif
 import Purchasely
 
-extension CDVPurchasely: PLYEventDelegate, PLYWebRedemptionDelegate, PLYUserSubscriptionStatusDelegate {
+extension CDVPurchasely: PLYEventDelegate, PLYWebRedemptionDelegate, PLYUserSubscriptionStatusDelegate, PLYFormDelegate {
     public func eventTriggered(_ event: PLYEvent, properties: [String: Any]?) {
         guard let command = eventCommand else { return }
 
@@ -44,6 +44,17 @@ extension CDVPurchasely: PLYEventDelegate, PLYWebRedemptionDelegate, PLYUserSubs
             reason: status.reason,
             subscription: status.subscription?.asDictionary
         )
+        send(CDVPluginResult(status: CDVCommandStatus_OK, messageAs: body), callbackId: command.callbackId, keepCallback: true)
+    }
+
+    public func onFormSubmitted(formId: String, values: [String: Any], presentation: (any PLYPresentation)?) {
+        guard let command = formCommand else { return }
+
+        let body: [String: Any] = [
+            "formId": formId,
+            "values": values,
+            "presentation": presentation.map { resultDictionaryForFetchPresentation($0) } ?? NSNull()
+        ]
         send(CDVPluginResult(status: CDVCommandStatus_OK, messageAs: body), callbackId: command.callbackId, keepCallback: true)
     }
 

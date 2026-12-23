@@ -692,6 +692,7 @@ class PurchaselyBridgeTest {
         PurchaselyPlugin.attributesCallback = mock()
         PurchaselyPlugin.webRedemptionCallback = mock()
         PurchaselyPlugin.userSubscriptionStatusCallback = mock()
+        PurchaselyPlugin.formCallback = mock()
     }
 
     private fun assertEveryCallbackContextCleared() {
@@ -700,6 +701,7 @@ class PurchaselyBridgeTest {
         assertNull(PurchaselyPlugin.attributesCallback)
         assertNull(PurchaselyPlugin.webRedemptionCallback)
         assertNull(PurchaselyPlugin.userSubscriptionStatusCallback)
+        assertNull(PurchaselyPlugin.formCallback)
     }
 
     // endregion
@@ -965,6 +967,49 @@ class PurchaselyBridgeTest {
             assertEquals("ARG_INVALID", captor.firstValue.getString("code"))
             verify(callback, never()).success()
         }
+    }
+
+    // endregion
+
+    // region forms (6.4.0)
+
+    @Test
+    fun `a submitted form reaches the JS callback with each value type kept, and the stream stays open`() {
+        val callback = mock<CallbackContext>()
+        PurchaselyPlugin.formCallback = callback
+
+        PurchaselyPlugin.formListener.onFormSubmitted(
+            "form_1",
+            mapOf("email" to "a@b.co", "newsletter" to true, "goals" to listOf("run", "swim")),
+            null
+        )
+
+        val captor = argumentCaptor<PluginResult>()
+        verify(callback).sendPluginResult(captor.capture())
+        assertTrue(captor.firstValue.keepCallback)
+        val body = JSONObject(captor.firstValue.message)
+        assertEquals("form_1", body.getString("formId"))
+        assertTrue(body.has("presentation") && body.isNull("presentation"))
+        val values = body.getJSONObject("values")
+        assertEquals("a@b.co", values.getString("email"))
+        assertEquals(true, values.get("newsletter"))
+        assertEquals("swim", values.getJSONArray("goals").getString(1))
+    }
+
+    @Test
+    fun `removing the form listener closes the stream, answers and drops later forms`() {
+        val stream = mock<CallbackContext>()
+        val removal = mock<CallbackContext>()
+        val plugin = PurchaselyPlugin()
+        plugin.dispatch("addFormListener", stream)
+
+        plugin.dispatch("removeFormListener", removal)
+        PurchaselyPlugin.formListener.onFormSubmitted("form_1", emptyMap(), null)
+
+        val captor = argumentCaptor<PluginResult>()
+        verify(stream).sendPluginResult(captor.capture())
+        assertFalse(captor.firstValue.keepCallback)
+        verify(removal).success()
     }
 
     // endregion

@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Purchasely/Purchasely-iOS.git",
       "state" : {
-        "revision" : "eca649d4b01ad3e8928f84d52d0db3ccc79469dc",
-        "version" : "6.3.0"
+        "revision" : "7ee0eacd461715a70b062cdfc9cb51e6deb4d383",
+        "version" : "6.4.0"
       }
     }
   ],

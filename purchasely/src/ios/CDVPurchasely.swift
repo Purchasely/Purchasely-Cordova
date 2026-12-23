@@ -25,6 +25,7 @@ public class CDVPurchasely: CDVPlugin {
     @objc var attributeCommand: CDVInvokedUrlCommand?
     @objc var webRedemptionCommand: CDVInvokedUrlCommand?
     @objc var userSubscriptionStatusCommand: CDVInvokedUrlCommand?
+    @objc var formCommand: CDVInvokedUrlCommand?
     @objc var purchaseResolve: CDVInvokedUrlCommand?
 
     @objc var presentationsLoaded = NSMutableDictionary()
@@ -44,6 +45,7 @@ public class CDVPurchasely: CDVPlugin {
         attributeCommand = nil
         webRedemptionCommand = nil
         userSubscriptionStatusCommand = nil
+        formCommand = nil
         purchasedCommand = nil
         super.onReset()
     }
@@ -334,6 +336,7 @@ public class CDVPurchasely: CDVPlugin {
         case 19: attribute = .oneSignalExternalId
         case 20: attribute = .batchCustomUserId
         case 21: attribute = .oneSignalUserId
+        case 22: attribute = .pianoVisitorId
         default: return
         }
         Purchasely.setAttribute(attribute, value: value)
@@ -550,6 +553,21 @@ public class CDVPurchasely: CDVPlugin {
         Purchasely.removeUserSubscriptionStatusDelegate(self)
         releaseCallbackStream(userSubscriptionStatusCommand)
         userSubscriptionStatusCommand = nil
+        success(command, bool: true)
+    }
+
+    @objc(addFormListener:)
+    public func addFormListener(_ command: CDVInvokedUrlCommand) {
+        releaseCallbackStream(formCommand)
+        formCommand = command
+        Purchasely.setFormDelegate(self)
+    }
+
+    @objc(removeFormListener:)
+    public func removeFormListener(_ command: CDVInvokedUrlCommand) {
+        Purchasely.setFormDelegate(nil)
+        releaseCallbackStream(formCommand)
+        formCommand = nil
         success(command, bool: true)
     }
 

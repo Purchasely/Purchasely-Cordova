@@ -87,6 +87,9 @@ typedef NS_ENUM(NSInteger, CDVPurchaselyProxyOption) {
 // the plugin alive. nil makes `userSubscriptionStatusUpdated:` a no-op.
 @property CDVInvokedUrlCommand* userSubscriptionStatusCommand;
 
+// Purchasely 6.4.0. The command `addFormListener` recorded, or nil.
+@property CDVInvokedUrlCommand* formCommand;
+
 @property (nonatomic) NSMutableDictionary<NSString *, id<PLYPresentation>> *presentationsLoaded;
 
 @property (nonatomic) CDVInvokedUrlCommand* purchaseResolve;
@@ -129,6 +132,8 @@ typedef NS_ENUM(NSInteger, CDVPurchaselyProxyOption) {
 - (void)removeWebRedemptionListener:(CDVInvokedUrlCommand*)command;
 - (void)addUserSubscriptionStatusListener:(CDVInvokedUrlCommand*)command;
 - (void)removeUserSubscriptionStatusListener:(CDVInvokedUrlCommand*)command;
+- (void)addFormListener:(CDVInvokedUrlCommand*)command;
+- (void)removeFormListener:(CDVInvokedUrlCommand*)command;
 - (void)registerActionInterceptor:(CDVInvokedUrlCommand*)command;
 - (void)unregisterActionInterceptor:(CDVInvokedUrlCommand*)command;
 - (void)completeActionInterceptor:(CDVInvokedUrlCommand*)command;

@@ -12,6 +12,7 @@ import io.purchasely.ext.PLYActionInterceptorCallback
 import io.purchasely.ext.PLYAppTechnology
 import io.purchasely.ext.PLYDataProcessingLegalBasis
 import io.purchasely.ext.PLYDataProcessingPurpose
+import io.purchasely.ext.FormListener
 import io.purchasely.ext.PLYEvent
 import io.purchasely.ext.PLYInterceptResult
 import io.purchasely.ext.PLYInterceptorInfo
@@ -24,6 +25,7 @@ import io.purchasely.ext.Purchasely
 import io.purchasely.ext.State
 import io.purchasely.ext.StoreType
 import io.purchasely.ext.UserAttributeListener
+import io.purchasely.ext.presentation.PLYPresentation
 import io.purchasely.ext.presentation.PLYPresentationAction
 import io.purchasely.ext.presentation.PLYPresentationBase
 import io.purchasely.ext.presentation.PLYPresentationOutcome
@@ -134,6 +136,7 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
         attributesCallback = null
         webRedemptionCallback = null
         userSubscriptionStatusCallback = null
+        formCallback = null
     }
 
     override fun execute(
@@ -151,6 +154,8 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
                 "removeEventsListener" -> removeEventsListener()
                 "addUserSubscriptionStatusListener" -> addUserSubscriptionStatusListener(callbackContext)
                 "removeUserSubscriptionStatusListener" -> removeUserSubscriptionStatusListener(callbackContext)
+                "addFormListener" -> addFormListener(callbackContext)
+                "removeFormListener" -> removeFormListener(callbackContext)
                 "addWebRedemptionListener" -> addWebRedemptionListener(callbackContext)
                 "removeWebRedemptionListener" -> removeWebRedemptionListener(callbackContext)
                 "getAnonymousUserId" -> getAnonymousUserId(callbackContext)
@@ -541,6 +546,20 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
         callbackContext.success()
     }
 
+    /** v6.4.0. A second add replaces the JS callback: the SDK has one form listener. */
+    private fun addFormListener(callbackContext: CallbackContext) {
+        releaseCallbackStream(formCallback)
+        formCallback = callbackContext
+        Purchasely.formListener = formListener
+    }
+
+    private fun removeFormListener(callbackContext: CallbackContext) {
+        Purchasely.formListener = null
+        releaseCallbackStream(formCallback)
+        formCallback = null
+        callbackContext.success()
+    }
+
     /**
      * Send one settled redemption to the JS listener.
      *
@@ -655,6 +674,7 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
             CordovaPLYAttribute.oneSignalExternalId.ordinal -> Attribute.ONESIGNAL_EXTERNAL_ID
             CordovaPLYAttribute.batchCustomUserId.ordinal -> Attribute.BATCH_CUSTOM_USER_ID
             CordovaPLYAttribute.oneSignalUserId.ordinal -> Attribute.ONESIGNAL_USER_ID
+            CordovaPLYAttribute.pianoVisitorId.ordinal -> Attribute.PIANO_VISITOR_ID
             else -> null
         }
 
@@ -1541,6 +1561,22 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
             callback.sendPluginResult(result)
         }
 
+        var formCallback: CallbackContext? = null
+
+        // In the companion, like the callback it reads lazily: see userSubscriptionStatusListener.
+        internal val formListener = object : FormListener {
+            override fun onFormSubmitted(formId: String, values: Map<String, Any>, presentation: PLYPresentation?) {
+                val callback = formCallback ?: return
+                val body = JSONObject()
+                    .put("formId", formId)
+                    .put("values", getUserAttributeValueForCordova(values))
+                    .put("presentation", presentation?.let { JSONObject(presentationToMap(it)) } ?: JSONObject.NULL)
+                val result = PluginResult(PluginResult.Status.OK, body)
+                result.keepCallback = true
+                callback.sendPluginResult(result)
+            }
+        }
+
         // Serializes a v6 PLYPresentationOutcome to the wire contract. `result` is kept as an
         // int (PurchaseResult 0/1/2) for back-compat with the pre-6.0 JS layer.
         fun outcomeToMap(outcome: PLYPresentationOutcome): Map<String?, Any?> {
@@ -1674,6 +1710,7 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
         oneSignalExternalId,
         batchCustomUserId,
         oneSignalUserId,
+        pianoVisitorId,
 
         /*
             FIREBASE_APP_INSTANCE_ID: 0,

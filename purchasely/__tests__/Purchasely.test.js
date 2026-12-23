@@ -300,7 +300,7 @@ describe('Purchasely', () => {
           expect.any(Function),
           'Purchasely',
           'start',
-          [{ apiKey: 'API_KEY', sdkVersion: '6.3.0' }]
+          [{ apiKey: 'API_KEY', sdkVersion: '6.4.0' }]
         );
       } finally {
         metadata['cordova-plugin-purchasely'] = original;
@@ -761,6 +761,29 @@ describe('Purchasely', () => {
         expect.any(Function),
         'Purchasely',
         'removeUserSubscriptionStatusListener',
+        []
+      );
+    });
+  });
+
+  describe('addFormListener / removeFormListener (6.4.0)', () => {
+    it('registers the callback itself, so every form reaches it unchanged', () => {
+      const success = jest.fn();
+      const error = jest.fn();
+
+      Purchasely.addFormListener(success, error);
+
+      expect(mockExec).toHaveBeenCalledWith(success, error, 'Purchasely', 'addFormListener', []);
+    });
+
+    it('calls the remove action', () => {
+      Purchasely.removeFormListener();
+
+      expect(mockExec).toHaveBeenCalledWith(
+        expect.any(Function),
+        expect.any(Function),
+        'Purchasely',
+        'removeFormListener',
         []
       );
     });
