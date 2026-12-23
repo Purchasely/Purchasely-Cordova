@@ -137,6 +137,8 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
         webRedemptionCallback = null
         userSubscriptionStatusCallback = null
         formCallback = null
+        // The SDK reports a set form listener as used.
+        if (Purchasely.formListener === formListener) Purchasely.formListener = null
     }
 
     override fun execute(

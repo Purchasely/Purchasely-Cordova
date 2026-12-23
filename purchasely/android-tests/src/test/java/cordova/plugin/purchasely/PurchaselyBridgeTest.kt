@@ -537,6 +537,17 @@ class PurchaselyBridgeTest {
     }
 
     @Test
+    fun `onReset removes the native form listener`() {
+        val plugin = PurchaselyPlugin()
+        plugin.dispatch("addFormListener", mock())
+        assertNotNull(Purchasely.formListener)
+
+        plugin.onReset()
+
+        assertNull(Purchasely.formListener)
+    }
+
+    @Test
     fun `onReset clears every stored callback context`() {
         val plugin = PurchaselyPlugin()
         seedEveryCallbackContext()

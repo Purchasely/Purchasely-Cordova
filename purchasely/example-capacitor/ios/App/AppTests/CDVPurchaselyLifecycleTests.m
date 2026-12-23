@@ -1070,6 +1070,21 @@
     XCTAssertEqual(delegate.results.count, sent);
 }
 
+// The SDK holds the form delegate strongly, so a plugin that it still holds stays alive.
+- (void)testResetAndDisposeReleaseTheFormDelegate {
+    for (NSString *teardown in @[@"onReset", @"dispose"]) {
+        __weak CDVPurchasely *released;
+        @autoreleasepool {
+            CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
+            plugin.commandDelegate = [CDVFakeCommandDelegate new];
+            released = plugin;
+            [plugin addFormListener:[self runtimeCommand:@"addFormListener" callbackId:@"form-stream" arguments:@[]]];
+            if ([teardown isEqualToString:@"onReset"]) { [plugin onReset]; } else { [plugin dispose]; }
+        }
+        XCTAssertNil(released, @"%@", teardown);
+    }
+}
+
 - (void)testUserAttributeListenerPreservesLegacyIntWidth {
     CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
     CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
