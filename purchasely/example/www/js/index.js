@@ -153,7 +153,8 @@ function onPurchaselySdkReady() {
 	});
 
 	Purchasely.addFormListener((form) => {
-		console.log('Form submitted', form.formId, JSON.stringify(form.values));
+		// The values can hold personal data: log the field names only.
+		console.log('Form submitted', form.formId, Object.keys(form.values));
 	});
 
 	Purchasely.addUserAttributeListener((attribute) => {

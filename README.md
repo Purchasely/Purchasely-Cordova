@@ -344,8 +344,9 @@ Purchasely.addFormListener(({ formId, values, presentation }) => {
 });
 ```
 
-A switch gives a boolean, a question with several answers gives an array of strings, any other field gives a
-string. A field that is empty or hidden has no key. The next actions of the button do not wait for the callback.
+A text field gives a string. A selected option gives its value: a boolean when the value is `true` or `false` (a
+switch or a radio button), else a string. So a switch with custom values gives a string. A question with several
+answers gives an array of strings. A field that is empty or hidden has no key. The next actions of the button do not wait for the callback.
 
 ### Other changes
 

@@ -253,9 +253,10 @@ exports.removeUserSubscriptionStatusListener = function () {
 // Purchasely 6.4.0: the forms of your screens. success receives, once for each valid submit
 // (a quiz that the user validates is a form too):
 //   { formId, values, presentation }
-//   values        The answers, by field name: a Bool for a switch, an Array of String for a
-//                 question with several answers, a String for any other field. A field that is
-//                 empty, hidden or has no selection has no key.
+//   values        The answers, by field name. A text field gives a String. A selected option
+//                 gives its value: a Bool when the value is true or false (a switch or a radio
+//                 button), else a String. A question with several answers gives an Array of
+//                 String. A field that is empty, hidden or has no selection has no key.
 //   presentation  The screen that sent the form, or null.
 // The next actions of the button (for example, close) do not wait for the callback.
 // A second call replaces the callback.
