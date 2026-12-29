@@ -32,12 +32,15 @@ existing call sites):
 
 - **User**: `userLogin`, `userLogout` (gained an optional `clearUserAttributes`
   bool, defaults to `true`), `getAnonymousUserId`.
-- **Products**: `allProducts`, `productWithIdentifier`, `planWithIdentifier`,
+- **Products**: `allProducts` (now calls its `error` callback when the native SDK fails),
+  `productWithIdentifier`, `planWithIdentifier` (the
+  last two gained an optional `error` callback, after `success`),
   `purchaseWithPlanVendorId`, `isEligibleForIntroOffer`, `setDynamicOffering`
   (gained an optional `billingPlanType` 4th argument — see below),
   `getDynamicOfferings`, `removeDynamicOffering`, `clearDynamicOfferings`.
 - **Subscriptions data**: `userSubscriptions` / `userSubscriptionsHistory`
-  (both gained an optional `invalidateCache` bool), `restoreAllProducts`,
+  (both gained an optional `invalidateCache` bool, and call their `error` callback
+  when the native SDK fails), `restoreAllProducts`,
   `silentRestoreAllProducts`, `userDidConsumeSubscriptionContent`.
 
   > **Removed:** `presentSubscriptions()` no longer exists. The native v6 SDKs
