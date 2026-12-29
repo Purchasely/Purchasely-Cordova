@@ -326,12 +326,18 @@ exports.allowCampaigns = function (allow) {
     exec(() => {}, defaultError, 'Purchasely', 'allowCampaigns', [allow]);
 };
 
+// Called natively for the screens the SDK opens (campaign, deeplink, Promoted In-App Purchase),
+// and by display() when the request has no onDismissed (parity with Flutter and React Native).
+var defaultDismissHandler = null;
+
 exports.setDefaultPresentationDismissHandler = function (success, error) {
+    defaultDismissHandler = success;
     exec(success, error, 'Purchasely', 'setDefaultPresentationDismissHandler', []);
 };
 
-// Purchasely 6.0: stop receiving default (campaign/deeplink) presentation dismiss outcomes.
+// Purchasely 6.0: stop receiving default presentation dismiss outcomes.
 exports.removeDefaultPresentationDismissHandler = function () {
+    defaultDismissHandler = null;
     exec(() => {}, defaultError, 'Purchasely', 'removeDefaultPresentationDismissHandler', []);
 };
 
@@ -477,8 +483,11 @@ PLYPresentationRequest.prototype.display = function (transition) {
     return new Promise(function (resolve) {
         function settle(rawOutcome) {
             var outcome = normalizeOutcome(rawOutcome);
-            if (callbacks.onDismissed) callbacks.onDismissed(outcome);
+            // First, so that a handler of the app that throws cannot keep the promise pending.
             resolve(outcome);
+            if (callbacks.onDismissed) callbacks.onDismissed(outcome);
+            // The raw outcome: the shape this handler already gets from the native side.
+            else if (defaultDismissHandler) defaultDismissHandler(rawOutcome);
         }
         var dispatch = presentationDispatcher(settle, {
             onPresented: callbacks.onPresented,
