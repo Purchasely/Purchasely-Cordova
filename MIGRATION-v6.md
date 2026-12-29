@@ -461,6 +461,11 @@ The following are additive — existing call sites keep working unchanged:
 >   → `'open_presentation'`, etc.) carry a snake_case value on the wire even though the
 >   JS key is camelCase. Always compare against the exported constant
 >   (`Purchasely.CloseReason.backSystem`) — never hardcode the string.
+> - **`presentation.contentId` is always `null` on iOS.** The native iOS SDK
+>   presentation object does not return it, so it is `null` in `preload()`, `onLoaded`,
+>   `onPresented` and the outcome. Android returns the value given to `.contentId()`.
+>   The content id is still applied on both platforms: keep the value your app passed
+>   if you need to read it back.
 > - **Event transport.** Lifecycle, interceptor and dismiss events ride Cordova
 >   `cordova.exec` keep-alive callbacks — there is no `NativeEventEmitter` (React
 >   Native) or `EventChannel` (Flutter). The **payload shapes are identical** to
