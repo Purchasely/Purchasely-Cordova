@@ -46,10 +46,9 @@ check_pins() {
   for platform in iOS Android; do
     if [ "$platform" = iOS ]; then
       values=$(
-        pin purchasely/plugin.xml '.*<pod name="Purchasely" spec="([^"]+)".*' | sed 's|^|purchasely/plugin.xml (pod Purchasely): |'
         pin purchasely/Package.swift '.*Purchasely-iOS\.git", exact: "([^"]+)".*' | sed 's|^|purchasely/Package.swift (Purchasely-iOS exact): |'
       )
-      expected=2
+      expected=1
     else
       values=$(
         pin purchasely/plugin.xml '.*io\.purchasely:core:([^"]+)".*' | sed 's|^|purchasely/plugin.xml (io.purchasely:core): |'

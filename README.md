@@ -8,6 +8,9 @@ Purchasely is a solution to ease the integration and boost your In-App Purchase 
 cordova plugin add @purchasely/cordova-plugin-purchasely
 ```
 
+**iOS:** from 6.4.0, the plugin needs Swift Package Manager: `cordova-ios` 8 or later, or Capacitor in SPM mode.
+The Purchasely pod stops at 6.3.0 on CocoaPods. An app that must stay on CocoaPods stays on the plugin 6.3.0.
+
 ### To use Google Play In-App Purchases on Android devices
 ```sh
 cordova plugin add @purchasely/cordova-plugin-purchasely-google

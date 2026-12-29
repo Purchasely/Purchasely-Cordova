@@ -24,13 +24,13 @@ www/Purchasely.js -> cordova.exec() -> native bridge -> native Purchasely SDK
 | `purchasely/src/ios/CDVPurchasely*.m` | iOS bridge (`+Events`, `+UserAttributes` categories) |
 | `purchasely/src/ios/Hybrid/*` | iOS marshaling, native types to JSON |
 | `purchasely/src/android/PurchaselyPlugin.kt` | Android bridge (`execute(action, args, callbackContext)`) |
-| `purchasely/plugin.xml` | Plugin manifest, pod and Gradle dependencies |
+| `purchasely/plugin.xml` | Plugin manifest, engines and Gradle dependencies |
 | `purchasely/Package.swift` | SwiftPM manifest for Cordova iOS 8 and Capacitor SPM |
 | `VERSIONS.md` | Cordova / iOS / Android SDK version matrix |
 
 iOS actions are `- (void)actionName:(CDVInvokedUrlCommand*)command` and answer with `successFor:` or `failureFor:`.
 
-Native dependencies: `Purchasely` pod (`nospm="true"`, Package.swift covers SPM), `io.purchasely:core`, and `io.purchasely:google-play` in the Google plugin.
+Native dependencies: `Purchasely-iOS` (`Package.swift`, no pod), `io.purchasely:core`, and `io.purchasely:google-play` in the Google plugin.
 
 Do not edit the top of `purchasely/Package.swift`. The Capacitor CLI rewrites it, and prose above the first dependency breaks that rewrite (see the file header).
 

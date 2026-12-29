@@ -155,8 +155,8 @@ prefix are under `purchasely/`.
 | Purchase and restore | `src/android/`, `src/ios/`, and in `www/Purchasely.js` the purchase, restore and `synchronize` methods and `presentPresentation` (actions `purchaseWithPlanVendorId`, `restoreAllProducts`, `silentRestoreAllProducts`, `synchronize`) |
 | User identity | the `userLogin`, `userLogout` and `getAnonymousUserId` actions in the three bridge sides |
 | Deeplinks | the `handleDeeplink` and `allowDeeplink` actions in the three bridge sides |
-| Native SDK version pins | `plugin.xml` (`<pod name="Purchasely" spec=…>` for iOS, `<framework src="io.purchasely:core:…">` for Android), `Package.swift` (`Purchasely-iOS.git`, `exact:`), `purchasely-google/plugin.xml` (`io.purchasely:google-play:…`), `android-tests/build.gradle` (test only), `example-capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` (sample lockfile), and the row of `VERSIONS.md`. The repo has no `.podspec` file and no committed `Podfile`: the `<podspec>` block of `plugin.xml` is the CocoaPods pin. |
-| Build compatibility | `plugin.xml`: `<engines>` (cordova, cordova-android), the Kotlin and AndroidX `<preference>` entries, `package="swift"` and `nospm="true"`; `src/android/build-extras.gradle`; `Package.swift` (`platforms:`, the `cordova-ios` dependency) |
+| Native SDK version pins | `Package.swift` (`Purchasely-iOS.git`, `exact:`) for iOS, `plugin.xml` (`<framework src="io.purchasely:core:…">`) for Android, `purchasely-google/plugin.xml` (`io.purchasely:google-play:…`), `android-tests/build.gradle` (test only), `example-capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` (sample lockfile), and the row of `VERSIONS.md`. There is no CocoaPods pin: the Purchasely pod stops at 6.3.0. |
+| Build compatibility | `plugin.xml`: `<engines>` (cordova, cordova-android, cordova-ios), the Kotlin and AndroidX `<preference>` entries, `package="swift"`; `src/android/build-extras.gradle`; `Package.swift` (`platforms:`, the `cordova-ios` dependency) |
 | Generated or rewritten files | `Package.swift`: the Capacitor CLI rewrites it at each sync. Do not edit its top (see its header). The lockfiles (`package-lock.json`, `yarn.lock`) and `Package.resolved`. |
 | Sample app configuration | `example/config.xml`, `example/www/js/index.js` (API key, `start()` options), `example/ios.sh`, `example/android.sh`, `example-capacitor/capacitor.config.json`, `example-capacitor/ios/`, `example-capacitor/tools/add_test_target.rb` |
 | Sample app UI | `example/www/index.html`, `example/www/css/` |
@@ -201,8 +201,8 @@ Publication facts:
   `::warning::` (see `AGENTS.md`).
 - **Native pins:** `Validate Version Consistency` compares the plugin version in `plugin.xml`,
   `package.json` and the lockfiles, and checks that `Package.swift` depends on `cordova-ios`. Its
-  step `Check public API and native pins` runs `scripts/api-check.sh`. The script compares the
-  iOS pins (`<pod name="Purchasely">`, `Package.swift` `exact:`) with each other, and the Android
+  step `Check public API and native pins` runs `scripts/api-check.sh`. The script checks that
+  the iOS pin (`Package.swift` `exact:`) is there, and compares the Android
   pins (`io.purchasely:core` in `plugin.xml` and `android-tests/build.gradle`,
   `io.purchasely:google-play`) with each other. iOS and Android can have different versions (see
   `VERSIONS.md`). The script does not read `Package.resolved` or `VERSIONS.md`: the platform
@@ -210,7 +210,7 @@ Publication facts:
 - **Public API:** the step `Check public API and native pins` of `Validate Version Consistency`
   runs `scripts/api-check.sh`. The script makes `api/Purchasely.d.ts` from `www/Purchasely.js`
   (`tsc`) and `api/plugin-xml.txt` from the two `plugin.xml` (`<js-module>`, `<clobbers>`,
-  `<engine>`, `<preference>`, `<feature>`, `<param>`, `<config-file>`, `<framework>`, `<pod>`).
+  `<engine>`, `<preference>`, `<feature>`, `<param>`, `<config-file>`, `<framework>`).
   Then it compares them with the committed `api/`. When the change is intended, run
   `scripts/api-check.sh --update` and commit `api/`. The platform reviewer reads the diff of
   `api/`. This is not a required check. The package does not publish `api/`.
