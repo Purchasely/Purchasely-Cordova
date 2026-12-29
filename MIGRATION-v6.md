@@ -325,6 +325,8 @@ reference the constant, never the raw string:
   `parameters.presentation`.
   On iOS, `closeReason` is always `'button'`: the native iOS SDK does not give the interceptor
   a close reason. Android gives the actual reason.
+- `parameters.webCheckoutProvider` is lower case on iOS and upper case on Android: compare it
+  without the case.
 
 ### Removed: the single global interceptor
 
