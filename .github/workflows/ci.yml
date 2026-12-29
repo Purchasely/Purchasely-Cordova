@@ -102,6 +102,14 @@ jobs:
           cordova platform add ios@8.1.1 --nosave
           cordova plugin add ../ --link --nosave
 
+      # SwiftPM refuses the npm package id as a product name since Swift 6.4.4 (Xcode 27.3).
+      # An older Xcode accepts it, so the build below does not see a hook that did not run.
+      - name: Check the Swift product name
+        working-directory: purchasely/example
+        run: |
+          grep -F '.product(name: "PurchaselyCordovaPlugin", package: "@purchasely/cordova-plugin-purchasely")' \
+            platforms/ios/packages/cordova-ios-plugins/Package.swift
+
       - name: Build iOS release unsigned
         working-directory: purchasely/example
         run: |
@@ -163,6 +171,13 @@ jobs:
           npx cap init "CapacitorCI" "io.purchasely.ci" --web-dir www
           npm install "$RUNNER_TEMP"/purchasely-cordova-plugin-purchasely-*.tgz
           npx cap add ios --packagemanager SPM
+
+      # Same check as in build-ios, for the Capacitor hook.
+      - name: Check the Swift product name
+        working-directory: ${{ runner.temp }}/capacitor-ci
+        run: |
+          grep -F '.product(name: "PurchaselyCordovaPlugin", package: "@purchasely/cordova-plugin-purchasely")' \
+            ios/App/CapApp-SPM/Package.swift
 
       # Record what this run actually resolved, on success as well as on failure.
       #

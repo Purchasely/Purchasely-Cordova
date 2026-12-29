@@ -11,6 +11,14 @@ cordova plugin add @purchasely/cordova-plugin-purchasely
 **iOS:** from 6.4.0, the plugin needs Swift Package Manager: `cordova-ios` 8 or later, or Capacitor in SPM mode.
 The Purchasely pod stops at 6.3.0 on CocoaPods. An app that must stay on CocoaPods stays on the plugin 6.3.0.
 
+With Xcode 27.3 or later, the plugin needs its install hook (Cordova) or its `cap sync` hook (Capacitor). Both run by
+default. Do not use `--nohooks` with Cordova. Capacitor does not run the hooks of a plugin in an Nx workspace: add this
+script to the root `package.json`, with the path to the `node_modules` folder of your workspace:
+
+```json
+"capacitor:update:after": "node \"$CAPACITOR_ROOT_DIR/../../node_modules/@purchasely/cordova-plugin-purchasely/hooks/swift-package-product.js\""
+```
+
 ## Usage
 
 > **Upgrading from 5.x?** See [MIGRATION-v6.md](../MIGRATION-v6.md).

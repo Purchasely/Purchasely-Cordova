@@ -20,7 +20,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-swift-pm"),
                 .product(name: "Cordova", package: "capacitor-swift-pm"),
-                .product(name: "@purchasely/cordova-plugin-purchasely", package: "@purchasely/cordova-plugin-purchasely")
+                .product(name: "PurchaselyCordovaPlugin", package: "@purchasely/cordova-plugin-purchasely")
             ]
         )
     ]

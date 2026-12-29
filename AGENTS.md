@@ -26,6 +26,7 @@ www/Purchasely.js -> cordova.exec() -> native bridge -> native Purchasely SDK
 | `purchasely/src/android/PurchaselyPlugin.kt` | Android bridge (`execute(action, args, callbackContext)`) |
 | `purchasely/plugin.xml` | Plugin manifest, engines and Gradle dependencies |
 | `purchasely/Package.swift` | SwiftPM manifest for Cordova iOS 8 and Capacitor SPM |
+| `purchasely/hooks/swift-package-product.js` | Sets the Swift product name in the `Package.swift` that Cordova iOS or Capacitor generates |
 | `VERSIONS.md` | Cordova / iOS / Android SDK version matrix |
 
 iOS actions are `- (void)actionName:(CDVInvokedUrlCommand*)command` and answer with `successFor:` or `failureFor:`.
