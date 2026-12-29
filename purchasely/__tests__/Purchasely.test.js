@@ -1562,6 +1562,32 @@ describe('Purchasely', () => {
     });
   });
 
+  // An unknown id (or any native failure) must reach the app: it used to end in a console line.
+  describe('catalog and subscription errors', () => {
+    const reads = {
+      allProducts: (error) => Purchasely.allProducts(jest.fn(), error),
+      planWithIdentifier: (error) => Purchasely.planWithIdentifier('unknown', jest.fn(), error),
+      productWithIdentifier: (error) => Purchasely.productWithIdentifier('unknown', jest.fn(), error),
+      userSubscriptions: (error) => Purchasely.userSubscriptions(jest.fn(), error),
+      userSubscriptionsHistory: (error) => Purchasely.userSubscriptionsHistory(jest.fn(), error),
+    };
+
+    it.each(Object.keys(reads))('%s calls the error callback of the app once', (name) => {
+      mockExec.mockImplementationOnce((success, failure) => failure('No product found'));
+      const error = jest.fn();
+
+      reads[name](error);
+
+      expect(error.mock.calls).toEqual([['No product found']]);
+    });
+
+    it.each(Object.keys(reads))('%s keeps a default error callback when the app gives none', (name) => {
+      reads[name](undefined);
+
+      expect(mockExec.mock.calls[0][1]).toEqual(expect.any(Function));
+    });
+  });
+
   describe('allProducts', () => {
     it('should call exec with correct parameters', () => {
       const success = jest.fn();

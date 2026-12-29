@@ -642,15 +642,15 @@ exports.handleDeeplink = function (deepLink, success, error) {
 };
 
 exports.allProducts = function (success, error) {
-    exec(success, defaultError, 'Purchasely', 'allProducts', []);
+    exec(success, error || defaultError, 'Purchasely', 'allProducts', []);
 };
 
-exports.planWithIdentifier = function (planId, success) {
-    exec(success, defaultError, 'Purchasely', 'planWithIdentifier', [planId]);
+exports.planWithIdentifier = function (planId, success, error) {
+    exec(success, error || defaultError, 'Purchasely', 'planWithIdentifier', [planId]);
 };
 
-exports.productWithIdentifier = function (productId, success) {
-    exec(success, defaultError, 'Purchasely', 'productWithIdentifier', [productId]);
+exports.productWithIdentifier = function (productId, success, error) {
+    exec(success, error || defaultError, 'Purchasely', 'productWithIdentifier', [productId]);
 };
 
 // Purchasely 6.0: per-action interceptor. Registers a handler for a single
@@ -714,11 +714,11 @@ exports.userDidConsumeSubscriptionContent = function () {
 // PLYSubscription has no such property). Handle both -- a truthiness check covers them,
 // `!== undefined` does not. Same shape as the web redemption context's `subscription`.
 exports.userSubscriptions = function (success, error, invalidateCache) {
-    exec(success, defaultError, 'Purchasely', 'userSubscriptions', [!!invalidateCache]);
+    exec(success, error || defaultError, 'Purchasely', 'userSubscriptions', [!!invalidateCache]);
 };
 
 exports.userSubscriptionsHistory = function (success, error, invalidateCache) {
-    exec(success, defaultError, 'Purchasely', 'userSubscriptionsHistory', [!!invalidateCache]);
+    exec(success, error || defaultError, 'Purchasely', 'userSubscriptionsHistory', [!!invalidateCache]);
 };
 
 exports.setLanguage = function (language) {
