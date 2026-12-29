@@ -327,6 +327,13 @@ reference the constant, never the raw string:
 - Handlers may return a value or a `Promise`; async work (e.g. showing your own login
   screen) is supported — report the result once it resolves.
 - Each intercept resolves independently, so concurrent intercepts never clobber one another.
+- `parameters.closeReason` for `close` and `close_all`, and `parameters.presentationId` for
+  `open_presentation`, are the same keys on iOS and Android. iOS also keeps
+  `parameters.presentation`.
+  On iOS, `closeReason` is always `'button'`: the native iOS SDK does not give the interceptor
+  a close reason. Android gives the actual reason.
+- `parameters.webCheckoutProvider` is lower case on iOS and upper case on Android: compare it
+  without the case.
 
 ### Removed: the single global interceptor
 

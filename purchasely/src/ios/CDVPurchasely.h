@@ -69,6 +69,10 @@ typedef NS_ENUM(NSInteger, CDVPurchaselyProxyOption) {
                                                                            reason:(PLYUserSubscriptionStatusReason)reason
                                                                      subscription:(NSDictionary * _Nullable)subscription;
 
+/// The `parameters` of an interceptor event, or nil when JS must receive none.
++ (NSDictionary<NSString *, id> * _Nullable)interceptorParametersForAction:(PLYPresentationAction)action
+                                                                parameters:(PLYPresentationActionParameters * _Nullable)parameters;
+
 // The presentation currently displayed (v6 uses id<PLYPresentation> for close()/back()).
 @property (nonatomic, strong) id<PLYPresentation> currentPresentation;
 
