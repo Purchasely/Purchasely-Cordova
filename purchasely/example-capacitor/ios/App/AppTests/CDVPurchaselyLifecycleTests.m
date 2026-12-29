@@ -1282,4 +1282,27 @@ typedef void (^CDVSignFailure)(NSError *);
     XCTAssertEqualObjects([CDVPurchasely userSubscriptionStatusBodyWithIsActive:YES reason:PLYUserSubscriptionStatusReasonRestored subscription:nil][@"reason"], @"RESTORED");
 }
 
+#pragma mark - Interceptor parameters
+
+- (void)testCloseInterceptorParametersSayButtonWithoutNativeParameters {
+    // The native SDK gives no parameters for close and closeAll.
+    for (NSNumber *action in @[ @(PLYPresentationActionClose), @(PLYPresentationActionCloseAll) ]) {
+        NSDictionary *body = [CDVPurchasely interceptorParametersForAction:action.integerValue parameters:nil];
+        XCTAssertEqualObjects(body, (@{ @"closeReason": @"button" }), @"parameters sent to JS: %@", body);
+    }
+}
+
+- (void)testInterceptorParametersStayAbsentForOtherActionsWithoutNativeParameters {
+    XCTAssertNil([CDVPurchasely interceptorParametersForAction:PLYPresentationActionLogin parameters:nil]);
+}
+
+- (void)testOpenPresentationInterceptorParametersGivePresentationIdNextToPresentation {
+    PLYPresentationActionParameters *parameters = [PLYPresentationActionParameters new];
+    parameters.presentation = @"screen-1";
+    NSDictionary *body = [CDVPurchasely interceptorParametersForAction:PLYPresentationActionOpenPresentation
+                                                            parameters:parameters];
+    XCTAssertEqualObjects(body[@"presentation"], @"screen-1", @"parameters sent to JS: %@", body);
+    XCTAssertEqualObjects(body[@"presentationId"], @"screen-1", @"parameters sent to JS: %@", body);
+}
+
 @end

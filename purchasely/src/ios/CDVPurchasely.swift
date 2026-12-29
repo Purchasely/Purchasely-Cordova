@@ -1037,27 +1037,44 @@ public class CDVPurchasely: CDVPlugin {
         }
         event["info"] = infoBody
 
-        if let parameters {
-            var parameterBody: [String: Any] = [:]
-            if let value = parameters.url { parameterBody["url"] = value.absoluteString }
-            if let value = parameters.plan { parameterBody["plan"] = value.asDictionary }
-            if let value = parameters.title { parameterBody["title"] = value }
-            if let value = parameters.presentation { parameterBody["presentation"] = value }
-            if let value = parameters.placement { parameterBody["placementId"] = value }
-            if let offer = parameters.promoOffer {
-                parameterBody["offer"] = ["vendorId": offer.vendorId, "storeOfferId": offer.storeOfferId]
-            }
-            switch parameters.webCheckoutProvider {
-            case .stripe: parameterBody["webCheckoutProvider"] = "stripe"
-            case .other: parameterBody["webCheckoutProvider"] = "other"
-            case .none: parameterBody["webCheckoutProvider"] = "none"
-            @unknown default: parameterBody["webCheckoutProvider"] = "unknown"
-            }
-            if let value = parameters.queryParameterKey { parameterBody["queryParameterKey"] = value }
-            if let value = parameters.clientReferenceId { parameterBody["clientReferenceId"] = value }
-            event["parameters"] = parameterBody
+        if let body = Self.interceptorParameters(for: action, parameters: parameters) {
+            event["parameters"] = body
         }
         return event
+    }
+
+    /// The `parameters` of an interceptor event. Exposed so the XCTest target asserts the
+    /// real payload that JS receives.
+    @objc(interceptorParametersForAction:parameters:)
+    public static func interceptorParameters(
+        for action: PLYPresentationAction,
+        parameters: PLYPresentationActionParameters?
+    ) -> [String: Any]? {
+        // The native SDK gives no parameters and no close reason here. close(), closeAllScreens()
+        // and a swipe do not call the interceptor, so "button" is the value.
+        if action == .close || action == .closeAll { return ["closeReason": "button"] }
+        guard let parameters else { return nil }
+        var parameterBody: [String: Any] = [:]
+        if let value = parameters.url { parameterBody["url"] = value.absoluteString }
+        if let value = parameters.plan { parameterBody["plan"] = value.asDictionary }
+        if let value = parameters.title { parameterBody["title"] = value }
+        if let value = parameters.presentation {
+            parameterBody["presentation"] = value
+            parameterBody["presentationId"] = value
+        }
+        if let value = parameters.placement { parameterBody["placementId"] = value }
+        if let offer = parameters.promoOffer {
+            parameterBody["offer"] = ["vendorId": offer.vendorId, "storeOfferId": offer.storeOfferId]
+        }
+        switch parameters.webCheckoutProvider {
+        case .stripe: parameterBody["webCheckoutProvider"] = "stripe"
+        case .other: parameterBody["webCheckoutProvider"] = "other"
+        case .none: parameterBody["webCheckoutProvider"] = "none"
+        @unknown default: parameterBody["webCheckoutProvider"] = "unknown"
+        }
+        if let value = parameters.queryParameterKey { parameterBody["queryParameterKey"] = value }
+        if let value = parameters.clientReferenceId { parameterBody["clientReferenceId"] = value }
+        return parameterBody
     }
 
     @objc(registerActionInterceptor:)
