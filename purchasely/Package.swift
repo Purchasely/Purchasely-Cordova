@@ -30,8 +30,10 @@
 // `npx cap sync` in a sample app that consumes this plugin by path rewrites THIS file in
 // the repository, not a copy. Check `git status` after syncing a local sample.
 //
-// The package and product names must equal the npm package id: the Capacitor CLI hardcodes
-// `plugin.id` on both sides of the generated dependency (dist/util/spm.js:110-112, :164).
+// Both hosts refer to the package and to its product by the npm package id. SwiftPM refuses a
+// "/" in a product name since Swift 6.4.4 (Xcode 27.3), so the product has another name, and
+// hooks/swift-package-product.js writes it in the file that the host generates. The package
+// name must stay equal to the npm package id.
 
 import PackageDescription
 
@@ -44,7 +46,7 @@ let package = Package(
     platforms: [.iOS(.v13)],
     products: [
         .library(
-            name: "@purchasely/cordova-plugin-purchasely",
+            name: "PurchaselyCordovaPlugin",
             targets: ["PurchaselyCordovaPlugin", "PurchaselyCordovaPluginSwift"]
         )
     ],
@@ -88,3 +90,14 @@ let package = Package(
         )
     ]
 )
+
+// An older Swift accepts the npm package id. Keep that product there, for an app that does not
+// run the hook.
+#if compiler(<6.4.4)
+package.products.append(
+    .library(
+        name: "@purchasely/cordova-plugin-purchasely",
+        targets: ["PurchaselyCordovaPlugin", "PurchaselyCordovaPluginSwift"]
+    )
+)
+#endif

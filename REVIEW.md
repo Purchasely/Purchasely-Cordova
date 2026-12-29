@@ -148,7 +148,7 @@ prefix are under `purchasely/`.
 
 | Area | Paths |
 |------|-------|
-| Public API | `www/Purchasely.js`; in `plugin.xml`: `<js-module>`, `<clobbers target="Purchasely">`, `<engines>`, `<preference>`; the names in `Package.swift` (they must equal the npm package id). `purchasely-google/www/PurchaselyGoogle.js` exports nothing and `purchasely-google/src/android/PurchaselyGoogle.java` is a stub: the API of the Google package is its `plugin.xml` (`<clobbers target="cordova.plugins.PurchaselyGoogle">` and the `google-play` dependency). `README.md` is a reference, not the full list. |
+| Public API | `www/Purchasely.js`; in `plugin.xml`: `<js-module>`, `<clobbers target="Purchasely">`, `<engines>`, `<preference>`; the names in `Package.swift` (the package name must equal the npm package id; the product name must equal `PRODUCT` in `hooks/swift-package-product.js`). `purchasely-google/www/PurchaselyGoogle.js` exports nothing and `purchasely-google/src/android/PurchaselyGoogle.java` is a stub: the API of the Google package is its `plugin.xml` (`<clobbers target="cordova.plugins.PurchaselyGoogle">` and the `google-play` dependency). `README.md` is a reference, not the full list. |
 | Hybrid bridge, JS side | `www/Purchasely.js`: the `exec()` calls, their action names, arguments and defaults |
 | Hybrid bridge, Android side | `src/android/PurchaselyPlugin.kt` (`execute(action, args, callbackContext)`), `purchasely-google/src/android/PurchaselyGoogle.java` |
 | Hybrid bridge, iOS side | `src/ios/CDVPurchasely.m`, `src/ios/CDVPurchasely+Events.m`, `src/ios/CDVPurchasely+UserAttributes.m`, `src/ios/Hybrid/` (native types to JSON) |

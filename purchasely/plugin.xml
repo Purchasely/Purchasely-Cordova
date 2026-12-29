@@ -17,6 +17,8 @@
             <!-- cordova-ios 7 sets SWIFT_VERSION only from this preference; the app config.xml overrides it -->
             <preference name="SwiftVersion" value="5" />
         </config-file>
+        <hook type="after_plugin_install" src="hooks/swift-package-product.js" />
+        <hook type="before_plugin_uninstall" src="hooks/swift-package-product.js" />
         <header-file src="src/ios/CDVPurchasely.h" />
         <header-file src="src/ios/CDVPurchasely+Events.h" />
         <header-file src="src/ios/CDVPurchasely+UserAttributes.h" />
