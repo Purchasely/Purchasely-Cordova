@@ -960,7 +960,6 @@ public class CDVPurchasely: CDVPlugin {
                 self.failure(command, message: "Presentation not loaded")
                 return
             }
-            if !noScreen { self.presentationsLoaded.removeObject(forKey: fetchId) }
             if let hex = loadingBackgroundColor,
                let color = UIColor.plyFromHex(hex) {
                 presentation.controller?.view.backgroundColor = color

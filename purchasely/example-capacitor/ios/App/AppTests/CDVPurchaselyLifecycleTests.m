@@ -55,6 +55,25 @@
 }
 @end
 
+/// A presentation with a screen: a controller, settable callbacks and a display count.
+@interface CDVFakeScreenPresentation : CDVFakePresentation
+@property (nonatomic, assign) NSUInteger displayCount;
+@end
+
+@implementation CDVFakeScreenPresentation
+@synthesize controller = _controller, onPresented = _onPresented;
+@synthesize onCloseRequested = _onCloseRequested, onDismissed = _onDismissed;
+
+- (PLYPresentationViewController *)controller {
+    if (!_controller) { _controller = [PLYPresentationViewController new]; }
+    return _controller;
+}
+- (PLYPresentationType)type { return PLYPresentationTypeNormal; }
+- (void)displayFrom:(UIViewController *)sourceViewController transitionType:(PLYTransition *)transitionType {
+    self.displayCount += 1;
+}
+@end
+
 @implementation CDVFakeCommandDelegate
 @synthesize urlTransformer;
 
@@ -385,6 +404,27 @@
     XCTAssertIdentical([plugin findPresentationLoadedFor:@"fetch-2"], second);
     XCTAssertNil([plugin findPresentationLoadedFor:@"fetch-3"]);
     XCTAssertNil([plugin findPresentationLoadedFor:nil]);
+}
+
+// preload() then display(), dismiss, display() again: the second display shows the same
+// object. The bridge used to release it at the first display.
+- (void)testPreloadedPresentationDisplaysAgain {
+    CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
+    CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
+    plugin.commandDelegate = delegate;
+    CDVFakeScreenPresentation *presentation = [CDVFakeScreenPresentation new];
+    plugin.presentationsLoaded[@"fetch-1"] = presentation;
+
+    for (NSString *callbackId in @[@"display-1", @"display-2"]) {
+        XCTAssertTrue([self invokeRuntimeAction:@"presentPresentation" plugin:plugin callbackId:callbackId
+                                      arguments:@[@{@"fetchId": @"fetch-1"}]]);
+        XCTestExpectation *mainQueueDrained = [self expectationWithDescription:callbackId];
+        dispatch_async(dispatch_get_main_queue(), ^{ [mainQueueDrained fulfill]; });
+        [self waitForExpectations:@[mainQueueDrained] timeout:5];
+    }
+
+    XCTAssertEqual(presentation.displayCount, (NSUInteger)2);
+    XCTAssertEqual(delegate.results.count, (NSUInteger)0, @"A display answered with an error.");
 }
 
 #pragma mark - Web2App redemption (6.1.0)
