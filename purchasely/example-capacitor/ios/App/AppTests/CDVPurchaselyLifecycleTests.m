@@ -406,25 +406,37 @@
     XCTAssertNil([plugin findPresentationLoadedFor:nil]);
 }
 
-// preload() then display(), dismiss, display() again: the second display shows the same
-// object. The bridge used to release it at the first display.
-- (void)testPreloadedPresentationDisplaysAgain {
+- (void)display:(CDVPurchasely *)plugin callbackId:(NSString *)callbackId {
+    XCTAssertTrue([self invokeRuntimeAction:@"presentPresentation" plugin:plugin callbackId:callbackId
+                                  arguments:@[@{@"fetchId": @"fetch-1"}]]);
+    XCTestExpectation *mainQueueDrained = [self expectationWithDescription:callbackId];
+    dispatch_async(dispatch_get_main_queue(), ^{ [mainQueueDrained fulfill]; });
+    [self waitForExpectations:@[mainQueueDrained] timeout:5];
+}
+
+// preload(), display(), dismissal, display() of the same object again. A display() while the
+// screen is still up fails, and does not take over the callbacks of the first one.
+- (void)testPreloadedPresentationDisplaysAgainAfterItsDismissal {
     CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
     CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
     plugin.commandDelegate = delegate;
     CDVFakeScreenPresentation *presentation = [CDVFakeScreenPresentation new];
     plugin.presentationsLoaded[@"fetch-1"] = presentation;
 
-    for (NSString *callbackId in @[@"display-1", @"display-2"]) {
-        XCTAssertTrue([self invokeRuntimeAction:@"presentPresentation" plugin:plugin callbackId:callbackId
-                                      arguments:@[@{@"fetchId": @"fetch-1"}]]);
-        XCTestExpectation *mainQueueDrained = [self expectationWithDescription:callbackId];
-        dispatch_async(dispatch_get_main_queue(), ^{ [mainQueueDrained fulfill]; });
-        [self waitForExpectations:@[mainQueueDrained] timeout:5];
-    }
+    [self display:plugin callbackId:@"display-1"];
+    [self display:plugin callbackId:@"overlap"];
 
+    XCTAssertEqual(presentation.displayCount, (NSUInteger)1);
+    XCTAssertEqualObjects(delegate.callbackIds, (@[@"overlap"]));
+    XCTAssertEqualObjects(delegate.results.lastObject.status, @(CDVCommandStatus_ERROR));
+
+    presentation.onDismissed([PLYPresentationOutcome new]);
+    [self display:plugin callbackId:@"display-2"];
     XCTAssertEqual(presentation.displayCount, (NSUInteger)2);
-    XCTAssertEqual(delegate.results.count, (NSUInteger)0, @"A display answered with an error.");
+    presentation.onDismissed([PLYPresentationOutcome new]);
+
+    XCTAssertEqualObjects(delegate.callbackIds, (@[@"overlap", @"display-1", @"display-2"]));
+    XCTAssertEqualObjects(delegate.results.lastObject.status, @(CDVCommandStatus_OK));
 }
 
 #pragma mark - Web2App redemption (6.1.0)

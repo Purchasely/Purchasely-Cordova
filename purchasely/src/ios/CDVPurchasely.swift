@@ -960,6 +960,9 @@ public class CDVPurchasely: CDVPlugin {
                 self.failure(command, message: "Presentation not loaded")
                 return
             }
+            // Out of the map while on screen: a second display() fails instead of taking over the
+            // callbacks of this one. The dismissal puts it back.
+            if !noScreen { self.presentationsLoaded.removeObject(forKey: fetchId) }
             if let hex = loadingBackgroundColor,
                let color = UIColor.plyFromHex(hex) {
                 presentation.controller?.view.backgroundColor = color
@@ -978,8 +981,12 @@ public class CDVPurchasely: CDVPlugin {
                 let result = CDVPluginResult(status: .ok, messageAs: ["event": "closeRequested"])
                 self.send(result, callbackId: callbackId, keepCallback: true)
             }
+            // The presentation holds this closure: `shown` is dropped at dismissal to break the cycle.
+            var shown: (any PLYPresentation)? = noScreen ? nil : presentation
             presentation.onDismissed = { [weak self] outcome in
                 guard let self else { return }
+                if let presentation = shown { self.presentationsLoaded[fetchId] = presentation }
+                shown = nil
                 if !noScreen { self.currentPresentation = nil }
                 self.success(command, dictionary: self.resultDictionaryForOutcome(outcome))
             }
