@@ -3,7 +3,7 @@
 // Swift Package Manager manifest for the iOS plugin.
 //
 // `plugin.xml` marks the ios platform with package="swift", which makes two hosts read
-// this file instead of building the plugin through CocoaPods:
+// this file:
 //
 //   * Cordova iOS 8 and later (Apache's own mechanism)
 //   * Capacitor in SPM mode, which is the Capacitor 8 default
@@ -12,9 +12,9 @@
 // manifest a Capacitor 8 app scaffolded with the default package manager linked the plugin
 // with no Purchasely SDK behind it at all, silently.
 //
-// The <podspec> block stays in plugin.xml for CocoaPods consumers: Cordova iOS 7 and
-// earlier, and Capacitor in CocoaPods mode. Its pod carries nospm="true" so Cordova iOS 8
-// does not install the pod AND this package and link Purchasely twice.
+// The Purchasely pod stops at 6.3.0, so plugin.xml asks for Cordova iOS 8 or later and has
+// no <podspec>. With one, Cordova iOS 8 runs `pod install` even when the pod is marked
+// nospm, and the install of the plugin fails on a machine without CocoaPods.
 //
 // KEEP THE FIRST DEPENDENCY EXACTLY AS WRITTEN, AND ADD NO PROSE ABOVE IT.
 // The Capacitor CLI rewrites this file in place on every sync
@@ -40,8 +40,7 @@ let package = Package(
     // 13.0, not higher: Cordova iOS 8 builds its aggregate CordovaPlugins target at 13.0,
     // and a package declaring more fails the build outright ("requires minimum platform
     // version 15.0 ... but this target supports 13.0"). The Purchasely xcframework itself
-    // is built for iOS 13.4, so that floor still applies at link time, exactly as it does
-    // through the podspec.
+    // is built for iOS 13.4, so that floor still applies at link time.
     platforms: [.iOS(.v13)],
     products: [
         .library(
@@ -52,10 +51,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apache/cordova-ios.git", from: "8.0.0"),
         // exact, not `from:`. A range permits any 6.x, so a fresh resolve picks up
-        // whatever is newest while the podspec pins one version and VERSIONS.md
-        // documents another. That makes the linked SDK depend on install time and lets
-        // the two integration paths drift apart. Bump this with the podspec, in the
-        // same commit, and VERSIONS.md with it.
+        // whatever is newest while VERSIONS.md documents another version. That makes the
+        // linked SDK depend on install time. Bump VERSIONS.md in the same commit.
         .package(url: "https://github.com/Purchasely/Purchasely-iOS.git", exact: "6.4.0")
     ],
     targets: [

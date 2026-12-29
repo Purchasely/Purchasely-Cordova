@@ -22,9 +22,8 @@ Update **all** of the following files:
 | File | What to Update |
 |------|----------------|
 | `purchasely/plugin.xml` | `version` attribute in `<plugin>` tag |
-| `purchasely/plugin.xml` | `<pod name="Purchasely" spec="IOS_VERSION"/>` |
 | `purchasely/plugin.xml` | `<framework src="io.purchasely:core:ANDROID_VERSION" />` |
-| `purchasely/Package.swift` | `.package(url: ".../Purchasely-iOS.git", exact: "IOS_VERSION")` — must match the podspec |
+| `purchasely/Package.swift` | `.package(url: ".../Purchasely-iOS.git", exact: "IOS_VERSION")` |
 | `purchasely/package.json` | `version` field |
 | `purchasely/package-lock.json` | top-level `version` and `packages[""].version` |
 | `purchasely/example/package-lock.json` | `packages[".."].version` and `packages["../../purchasely-google"].version` |
@@ -39,8 +38,8 @@ Update **all** of the following files:
 | `purchasely/example-capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` | `purchasely-ios` `version` and `revision` (`git ls-remote --tags https://github.com/Purchasely/Purchasely-iOS.git IOS_VERSION`) |
 | `VERSIONS.md` | Add new row with Cordova / iOS / Android versions |
 
-Then run `scripts/api-check.sh --update` and commit `api/`. The `<pod>` and `<framework>` lines of
-`api/plugin-xml.txt` contain the native versions, so CI fails until `api/` has the new versions.
+Then run `scripts/api-check.sh --update` and commit `api/`. The `<framework>` lines of
+`api/plugin-xml.txt` contain the Android versions, so CI fails until `api/` has the new versions.
 
 > **Tip:** the `Validate Version Consistency` CI job checks `plugin.xml`, `package.json`, and the lockfiles — a forgotten file fails the PR.
 
@@ -110,8 +109,7 @@ The version already exists on npm. Bump to a new version number.
 
 ### CocoaPods version not found
 
-1. Run `pod repo update` to refresh the local spec repository
-2. Verify the iOS SDK version exists: https://cocoapods.org/pods/Purchasely
+The Purchasely pod stops at 6.3.0. Use `cordova-ios` 8 or later, or Capacitor in SPM mode.
 
 ### Android dependency resolution failure
 
