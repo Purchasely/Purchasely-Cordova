@@ -22,6 +22,10 @@ cordova plugin add @purchasely/cordova-plugin-purchasely@6.0.0
 cordova plugin add @purchasely/cordova-plugin-purchasely-google@6.0.0   # Google Play
 ```
 
+**iOS, from 6.4.0:** the plugin needs Swift Package Manager: `cordova-ios` 8 or later, or Capacitor
+in SPM mode. The Purchasely pod stops at 6.3.0 on CocoaPods. An app that must stay on CocoaPods
+stays on the plugin 6.3.0.
+
 ---
 
 ## What's unchanged
