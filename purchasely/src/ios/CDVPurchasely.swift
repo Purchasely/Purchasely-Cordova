@@ -984,9 +984,10 @@ public class CDVPurchasely: CDVPlugin {
             // The presentation holds this closure: `shown` is dropped at dismissal to break the cycle.
             var shown: (any PLYPresentation)? = noScreen ? nil : presentation
             presentation.onDismissed = { [weak self] outcome in
-                guard let self else { return }
-                if let presentation = shown { self.presentationsLoaded[fetchId] = presentation }
+                let dismissed = shown
                 shown = nil
+                guard let self else { return }
+                if let dismissed { self.presentationsLoaded[fetchId] = dismissed }
                 if !noScreen { self.currentPresentation = nil }
                 self.success(command, dictionary: self.resultDictionaryForOutcome(outcome))
             }

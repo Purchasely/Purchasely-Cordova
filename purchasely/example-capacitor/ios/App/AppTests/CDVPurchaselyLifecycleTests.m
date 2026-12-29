@@ -439,6 +439,26 @@
     XCTAssertEqualObjects(delegate.results.lastObject.status, @(CDVCommandStatus_OK));
 }
 
+// The plugin is gone when the screen closes: the dismissal still breaks the cycle between the
+// presentation and its closure.
+- (void)testDismissalAfterThePluginIsGoneReleasesThePresentation {
+    __weak CDVPurchasely *gonePlugin = nil;
+    __weak CDVFakeScreenPresentation *gonePresentation = nil;
+    @autoreleasepool {
+        CDVFakeScreenPresentation *presentation = [CDVFakeScreenPresentation new];
+        gonePresentation = presentation;
+        @autoreleasepool {
+            CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
+            gonePlugin = plugin;
+            plugin.presentationsLoaded[@"fetch-1"] = presentation;
+            [self display:plugin callbackId:@"display-1"];
+        }
+        XCTAssertNil(gonePlugin, @"The plugin is still held: this test does not reach the case.");
+        presentation.onDismissed([PLYPresentationOutcome new]);
+    }
+    XCTAssertNil(gonePresentation);
+}
+
 #pragma mark - Web2App redemption (6.1.0)
 
 // `start:` registers the plugin as the PLYWebRedemptionDelegate on the builder chain
