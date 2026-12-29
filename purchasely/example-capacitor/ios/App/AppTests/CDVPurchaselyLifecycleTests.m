@@ -55,6 +55,25 @@
 }
 @end
 
+/// A presentation with a screen: a controller, settable callbacks and a display count.
+@interface CDVFakeScreenPresentation : CDVFakePresentation
+@property (nonatomic, assign) NSUInteger displayCount;
+@end
+
+@implementation CDVFakeScreenPresentation
+@synthesize controller = _controller, onPresented = _onPresented;
+@synthesize onCloseRequested = _onCloseRequested, onDismissed = _onDismissed;
+
+- (PLYPresentationViewController *)controller {
+    if (!_controller) { _controller = [PLYPresentationViewController new]; }
+    return _controller;
+}
+- (PLYPresentationType)type { return PLYPresentationTypeNormal; }
+- (void)displayFrom:(UIViewController *)sourceViewController transitionType:(PLYTransition *)transitionType {
+    self.displayCount += 1;
+}
+@end
+
 @implementation CDVFakeCommandDelegate
 @synthesize urlTransformer;
 
@@ -385,6 +404,59 @@
     XCTAssertIdentical([plugin findPresentationLoadedFor:@"fetch-2"], second);
     XCTAssertNil([plugin findPresentationLoadedFor:@"fetch-3"]);
     XCTAssertNil([plugin findPresentationLoadedFor:nil]);
+}
+
+- (void)display:(CDVPurchasely *)plugin callbackId:(NSString *)callbackId {
+    XCTAssertTrue([self invokeRuntimeAction:@"presentPresentation" plugin:plugin callbackId:callbackId
+                                  arguments:@[@{@"fetchId": @"fetch-1"}]]);
+    XCTestExpectation *mainQueueDrained = [self expectationWithDescription:callbackId];
+    dispatch_async(dispatch_get_main_queue(), ^{ [mainQueueDrained fulfill]; });
+    [self waitForExpectations:@[mainQueueDrained] timeout:5];
+}
+
+// preload(), display(), dismissal, display() of the same object again. A display() while the
+// screen is still up fails, and does not take over the callbacks of the first one.
+- (void)testPreloadedPresentationDisplaysAgainAfterItsDismissal {
+    CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
+    CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
+    plugin.commandDelegate = delegate;
+    CDVFakeScreenPresentation *presentation = [CDVFakeScreenPresentation new];
+    plugin.presentationsLoaded[@"fetch-1"] = presentation;
+
+    [self display:plugin callbackId:@"display-1"];
+    [self display:plugin callbackId:@"overlap"];
+
+    XCTAssertEqual(presentation.displayCount, (NSUInteger)1);
+    XCTAssertEqualObjects(delegate.callbackIds, (@[@"overlap"]));
+    XCTAssertEqualObjects(delegate.results.lastObject.status, @(CDVCommandStatus_ERROR));
+
+    presentation.onDismissed([PLYPresentationOutcome new]);
+    [self display:plugin callbackId:@"display-2"];
+    XCTAssertEqual(presentation.displayCount, (NSUInteger)2);
+    presentation.onDismissed([PLYPresentationOutcome new]);
+
+    XCTAssertEqualObjects(delegate.callbackIds, (@[@"overlap", @"display-1", @"display-2"]));
+    XCTAssertEqualObjects(delegate.results.lastObject.status, @(CDVCommandStatus_OK));
+}
+
+// The plugin is gone when the screen closes: the dismissal still breaks the cycle between the
+// presentation and its closure.
+- (void)testDismissalAfterThePluginIsGoneReleasesThePresentation {
+    __weak CDVPurchasely *gonePlugin = nil;
+    __weak CDVFakeScreenPresentation *gonePresentation = nil;
+    @autoreleasepool {
+        CDVFakeScreenPresentation *presentation = [CDVFakeScreenPresentation new];
+        gonePresentation = presentation;
+        @autoreleasepool {
+            CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
+            gonePlugin = plugin;
+            plugin.presentationsLoaded[@"fetch-1"] = presentation;
+            [self display:plugin callbackId:@"display-1"];
+        }
+        XCTAssertNil(gonePlugin, @"The plugin is still held: this test does not reach the case.");
+        presentation.onDismissed([PLYPresentationOutcome new]);
+    }
+    XCTAssertNil(gonePresentation);
 }
 
 #pragma mark - Web2App redemption (6.1.0)
