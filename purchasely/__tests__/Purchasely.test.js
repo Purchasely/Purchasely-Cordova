@@ -984,6 +984,77 @@ describe('Purchasely', () => {
     });
   });
 
+  // Parity with Flutter and React Native: a display() with no local onDismissed also
+  // reaches the default handler.
+  describe('default dismiss handler and display()', () => {
+    let defaultHandler;
+
+    beforeEach(() => {
+      defaultHandler = jest.fn();
+      Purchasely.setDefaultPresentationDismissHandler(defaultHandler, jest.fn());
+    });
+
+    afterEach(() => Purchasely.removeDefaultPresentationDismissHandler());
+
+    // Starts a display and returns the native callbacks of that exec call.
+    function display(builder) {
+      const promise = builder.build().display();
+      const call = mockExec.mock.calls[mockExec.mock.calls.length - 1];
+      return { promise, dismiss: call[0], fail: call[1] };
+    }
+
+    it('gets the native outcome once when there is no local onDismissed', async () => {
+      const { promise, dismiss } = display(Purchasely.presentation.placement('p'));
+
+      dismiss({ event: 'presented', presentation: { screenId: 's' } });
+      dismiss({ event: 'closeRequested' });
+      expect(defaultHandler).not.toHaveBeenCalled();
+      dismiss({ purchaseResult: 'cancelled' });
+
+      expect(defaultHandler.mock.calls).toEqual([[{ purchaseResult: 'cancelled' }]]);
+      await expect(promise).resolves.toMatchObject({ purchaseResult: 'cancelled' });
+    });
+
+    it('does not fire when there is a local onDismissed', async () => {
+      const onDismissed = jest.fn();
+      const { promise, dismiss } = display(Purchasely.presentation.screen('s').onDismissed(onDismissed));
+
+      dismiss({ purchaseResult: 'purchased' });
+
+      expect(defaultHandler).not.toHaveBeenCalled();
+      expect(onDismissed).toHaveBeenCalledTimes(1);
+      await expect(promise).resolves.toMatchObject({ purchaseResult: 'purchased' });
+    });
+
+    it('gets the error of a failed display', async () => {
+      const { promise, fail } = display(Purchasely.presentation.defaultSource());
+
+      fail('boom');
+
+      expect(defaultHandler.mock.calls).toEqual([[{ error: 'boom' }]]);
+      await expect(promise).resolves.toMatchObject({ error: 'boom' });
+    });
+
+    it('stops after removeDefaultPresentationDismissHandler()', async () => {
+      const { promise, dismiss } = display(Purchasely.presentation.screen('s'));
+      Purchasely.removeDefaultPresentationDismissHandler();
+
+      dismiss({ purchaseResult: 'cancelled' });
+
+      expect(defaultHandler).not.toHaveBeenCalled();
+      await expect(promise).resolves.toMatchObject({ purchaseResult: 'cancelled' });
+    });
+
+    it('does not keep the promise of display() pending when it throws', async () => {
+      defaultHandler.mockImplementation(() => { throw new Error('app bug'); });
+      const { promise, dismiss } = display(Purchasely.presentation.screen('s'));
+
+      expect(() => dismiss({ purchaseResult: 'cancelled' })).toThrow('app bug');
+
+      await expect(promise).resolves.toMatchObject({ purchaseResult: 'cancelled' });
+    });
+  });
+
   describe('synchronize', () => {
     it('should call exec with the provided callbacks', () => {
       const success = jest.fn();

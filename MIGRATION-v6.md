@@ -352,6 +352,13 @@ The old `readyToOpenDeeplink` / `isDeeplinkHandled` names were **removed** — u
 `setDefaultPresentationResultHandler(success, error)` → **`setDefaultPresentationDismissHandler(success, error)`**
 (old name **removed**). Stop receiving these with **`removeDefaultPresentationDismissHandler()`**.
 
+The handler receives the outcome of the screens that the SDK opens (campaigns, deeplinks, Promoted
+In-App Purchases). It also receives the outcome of a `display()` whose request has no `onDismissed`,
+as in the Flutter and React Native SDKs. This includes a failed display, which has `error` and no
+`presentation`. Versions 6.4.0 and earlier did not call it for `display()`. Your app can set this
+handler and also read the `display()` promise. Then add `onDismissed` to the request, or your app
+handles the result two times. The promise of `display()` gets the result in every case.
+
 The dismiss **outcome** object (delivered to this handler and resolved by every
 `presentation...build().display()` call) exposes exactly 5 fields — there is no
 legacy numeric `result` field:
