@@ -2,6 +2,7 @@ package cordova.plugin.purchasely
 
 import org.apache.cordova.CallbackContext
 import org.apache.cordova.PluginResult
+import io.purchasely.ext.PLYDataProcessingLegalBasis
 import io.purchasely.ext.PLYUserSubscriptionStatus
 import io.purchasely.ext.PLYUserSubscriptionStatusReason
 import io.purchasely.ext.PLYWebRedemptionListener
@@ -635,6 +636,50 @@ class PurchaselyBridgeTest {
         verify(remove).success()
         assertNull(PurchaselyPlugin.webRedemptionCallback)
     }
+
+    // region decimal attributes
+
+    @Test
+    fun `a decimal attribute reaches the SDK with every digit of the JS number`() {
+        Mockito.mockStatic(Purchasely::class.java).use { purchasely ->
+            val plugin = PurchaselyPlugin()
+            plugin.setUserAttributeWithDouble("double", 1234567.891, null)
+            plugin.setUserAttributeWithDoubleArray("doubles", JSONArray("[1234567.891, 2]"), "ESSENTIAL")
+
+            purchasely.verify {
+                Purchasely.setUserAttribute("double", 1234567.891, PLYDataProcessingLegalBasis.OPTIONAL)
+            }
+            purchasely.verify {
+                Purchasely.setUserAttribute("doubles", arrayOf(1234567.891, 2.0), PLYDataProcessingLegalBasis.ESSENTIAL)
+            }
+        }
+    }
+
+    @Test
+    fun `a decimal attribute reaches JS with every digit`() {
+        Mockito.mockStatic(Purchasely::class.java).use { purchasely ->
+            purchasely.`when`<Any?> { Purchasely.userAttribute("double") }.thenReturn(1234567.891)
+            val callback = mock<CallbackContext>()
+
+            PurchaselyPlugin().userAttribute("double", callback)
+
+            val result = argumentCaptor<PluginResult>()
+            verify(callback).sendPluginResult(result.capture())
+            assertEquals(PluginResult.MESSAGE_TYPE_NUMBER, result.firstValue.messageType)
+            assertEquals(1234567.891, result.firstValue.message.toDouble(), 0.0)
+        }
+    }
+
+    @Test
+    fun `a decimal array converts to JSON with every digit, a float keeps its short form`() {
+        val doubles = getUserAttributeValueForCordova(arrayOf(1234567.891, 2.5)) as JSONArray
+
+        assertEquals(1234567.891, doubles.getDouble(0), 0.0)
+        assertEquals(2.5, doubles.getDouble(1), 0.0)
+        assertEquals(1.2, getUserAttributeValueForCordova(1.2f))
+    }
+
+    // endregion
 
     // region built-in attributes (6.3.0 Campaigns v2)
 
