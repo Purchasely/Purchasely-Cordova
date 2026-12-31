@@ -865,7 +865,10 @@ public class CDVPurchasely: CDVPlugin {
             self.success(command, dictionary: self.resultDictionaryForOutcome(outcome))
         }
         let request = builder.build()
-        request.display(transition: displayMode(from: transition), completion: nil)
+        request.display(transition: displayMode(from: transition)) { [weak self] _, error in
+            // No screen opened, so onDismissed never comes: end the command here.
+            if let error { self?.failure(command, message: error.localizedDescription) }
+        }
     }
 
     @objc(presentationDidPresent:error:callbackId:)

@@ -365,10 +365,10 @@ as in the Flutter and React Native SDKs. This includes a failed display, which h
 `presentation`. Versions 6.4.0 and earlier did not call it for `display()`. Your app can set this
 handler and also read the `display()` promise. Then add `onDismissed` to the request, or your app
 handles the result two times. The promise of `display()` gets the result in every case.
+On iOS, up to 6.4.1, a failed `display()` gave only `onPresented(null, error)`: the promise stayed pending.
 
-The dismiss **outcome** object (delivered to this handler and resolved by every
-`presentation...build().display()` call) exposes exactly 5 fields — there is no
-legacy numeric `result` field:
+The dismiss **outcome** object has these 5 fields. `display()` and `onDismissed` give only these.
+The default handler also gives a numeric `result` and `presentation.id`: do not read them.
 
 | Field | Type | Notes |
 |---|---|---|
