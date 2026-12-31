@@ -1356,9 +1356,9 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
             else -> PLYDataProcessingLegalBasis.OPTIONAL
         }
         val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX", Locale.getDefault())
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX", Locale.US)
         } else {
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
         }
         format.timeZone = TimeZone.getTimeZone("GMT")
         val calendar = Calendar.getInstance()
@@ -1945,9 +1945,9 @@ internal fun getUserAttributeValueForCordova(value: Any?): Any? {
     return when (value) {
         is Date -> {
             val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX", Locale.getDefault())
+                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX", Locale.US)
             } else {
-                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
+                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
             }
             format.timeZone = TimeZone.getTimeZone("GMT")
             try {

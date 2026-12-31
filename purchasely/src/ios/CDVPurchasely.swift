@@ -415,6 +415,8 @@ public class CDVPurchasely: CDVPlugin {
         guard let key = command.argument(at: 0) as? String,
               let value = command.argument(at: 1) as? String else { return }
         let formatter = DateFormatter()
+        // Else the calendar and the digits of the phone apply: 2026 is the year 1483 on a Thai phone.
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")
         formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
         guard let date = formatter.date(from: value) else {
@@ -469,6 +471,8 @@ public class CDVPurchasely: CDVPlugin {
     func cordovaDateValue(_ value: Any?) -> Any? {
         guard let value = value as? Date else { return value }
         let formatter = DateFormatter()
+        // Else the calendar and the digits of the phone apply: 2026 is the year 1483 on a Thai phone.
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")
         formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
         return formatter.string(from: value)

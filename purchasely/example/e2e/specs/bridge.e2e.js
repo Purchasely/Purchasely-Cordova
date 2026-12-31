@@ -1,7 +1,7 @@
 // Deterministic Dart<->native bridge assertions (no native taps). HARD gate — these
 // must pass. Mirrors the Flutter E2E_TEST_INDEX suite T1/T3/T5/T6 adapted to the
 // Cordova imperative API.
-const { waitForPurchaselyReady, callBridge, fireBridge, callPresentation } = require('../helpers/driver');
+const { waitForPurchaselyReady, callBridge, fireBridge, callPresentation, pollGlobal } = require('../helpers/driver');
 
 const PLACEMENT = process.env.PURCHASELY_E2E_PLACEMENT || 'ONBOARDING';
 
@@ -110,6 +110,24 @@ describe('Purchasely bridge (WEBVIEW context)', () => {
     const res = await callBridge('userAttribute', ['e2e_key_bool']);
     expect(res.ok).toBe(true);
     expect(res.value).toBe(true);
+  });
+
+  // The attribute listener and the getter give a date in the format that the setter takes.
+  it('setUserAttributeWithDate reaches the attribute listener in ISO 8601', async () => {
+    const date = '2026-03-04T05:06:07.000Z';
+    await browser.execute(function () {
+      window.__plyDate = undefined;
+      window.Purchasely.addUserAttributeListener(function (attribute) {
+        if (attribute.key === 'e2e_key_date') window.__plyDate = attribute;
+      });
+    });
+    await fireBridge('setUserAttributeWithDate', ['e2e_key_date', date, 'ESSENTIAL']);
+    const heard = await pollGlobal('__plyDate', 20000);
+    await fireBridge('removeUserAttributeListener');
+    expect(heard.value).toBe(date);
+
+    const res = await callBridge('userAttribute', ['e2e_key_date']);
+    expect(res.value).toBe(date);
   });
 
   // userSubscriptions on a fresh anonymous user. Store-dependent: settles as a list on the

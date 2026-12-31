@@ -35,6 +35,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
 import java.util.Date
+import java.util.Locale
 import java.util.UUID
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
@@ -644,10 +645,17 @@ class PurchaselyBridgeTest {
         val callback = mock<CallbackContext>()
         PurchaselyPlugin().dispatch("addUserAttributeListener", callback)
 
-        Purchasely.userAttributeListener!!.onUserAttributeSet(
-            "birthday", PLYUserAttributeType.DATE, Date(1772600767000), PLYUserAttributeSource.CLIENT
-        )
-        Purchasely.userAttributeListener = null
+        val locale = Locale.getDefault()
+        try {
+            // A phone in Arabic has other digits.
+            Locale.setDefault(Locale("ar", "EG"))
+            Purchasely.userAttributeListener!!.onUserAttributeSet(
+                "birthday", PLYUserAttributeType.DATE, Date(1772600767000), PLYUserAttributeSource.CLIENT
+            )
+        } finally {
+            Locale.setDefault(locale)
+            Purchasely.userAttributeListener = null
+        }
 
         val result = argumentCaptor<PluginResult>()
         verify(callback).sendPluginResult(result.capture())
