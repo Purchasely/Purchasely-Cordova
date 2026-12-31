@@ -1281,10 +1281,10 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
 
     fun setUserAttributeWithDoubleArray(key: String?, value: JSONArray?, legalBasisString: String?) {
         if (key == null || value == null) return
-        val list = mutableListOf<Float>()
+        val list = mutableListOf<Double>()
         for (i in 0 until value.length()) {
             try {
-                list.add(value.getDouble(i).toFloat())
+                list.add(value.getDouble(i))
             } catch (e: JSONException) {
                 Log.e("Purchasely", "Error in double array: ${e.message}", e)
             }
@@ -1337,7 +1337,7 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
             "ESSENTIAL" -> PLYDataProcessingLegalBasis.ESSENTIAL
             else -> PLYDataProcessingLegalBasis.OPTIONAL
         }
-        Purchasely.setUserAttribute(key, value.toFloat(), processingLegalBasis)
+        Purchasely.setUserAttribute(key, value, processingLegalBasis)
     }
 
     fun setUserAttributeWithBoolean(key: String?, value: Boolean?, legalBasisString: String?) {
@@ -1379,10 +1379,7 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
             is JSONArray -> callbackContext.success(result)
             is String -> callbackContext.success(result)
             is Int -> callbackContext.success(result)
-            // CDV-W-06: getUserAttributeValueForCordova converts a Float attribute to a Double
-            // (to preserve precision); this branch was missing, so reading back any
-            // setUserAttributeWithDouble value always fell through to the error case below.
-            is Double -> callbackContext.sendPluginResult(PluginResult(PluginResult.Status.OK, result.toFloat()))
+            is Double -> callbackContext.sendPluginResult(doubleResult(result))
             // CDV-W-09: send a real JSON boolean (matches iOS) instead of 0/1.
             is Boolean -> callbackContext.sendPluginResult(PluginResult(PluginResult.Status.OK, result))
             else -> callbackContext.error("No user attribute found with $key")
@@ -1442,7 +1439,7 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
             is JSONObject -> callbackContext.success(value)
             is String -> callbackContext.success(value)
             is Int -> callbackContext.success(value)
-            is Double -> callbackContext.sendPluginResult(PluginResult(PluginResult.Status.OK, value.toFloat()))
+            is Double -> callbackContext.sendPluginResult(doubleResult(value))
             is Boolean -> callbackContext.sendPluginResult(PluginResult(PluginResult.Status.OK, value))
             // No attribute for this key: resolve success with no value (undefined in JS),
             // matching iOS's nullable id? return.
@@ -1937,6 +1934,12 @@ internal fun parseCanonicalUuid(value: String?): UUID? {
 internal fun customEventProperties(json: JSONObject?): Map<String, Any?> =
     json?.let { Json.parseToJsonElement(it.toString()).jsonObject } ?: emptyMap()
 
+/** `PluginResult` has no constructor for a Double, and a Float loses digits. */
+private fun doubleResult(value: Double): PluginResult =
+    object : PluginResult(Status.OK, value.toFloat()) {
+        override fun getMessage(): String = value.toString()
+    }
+
 /**
  * Converts a user or built-in attribute value of the native SDK to a value that a Cordova
  * callback can carry. `internal` so a unit test drives it.
@@ -1957,6 +1960,7 @@ internal fun getUserAttributeValueForCordova(value: Any?): Any? {
             }
         }
         is Int -> value
+        is Double -> value
         //awful but to keep same precision so 1.2f = 1.2 double and not 1.20000056
         is Float -> value.toString().toDouble()
         is String -> value
