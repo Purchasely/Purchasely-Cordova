@@ -55,7 +55,7 @@ let package = Package(
         // exact, not `from:`. A range permits any 6.x, so a fresh resolve picks up
         // whatever is newest while VERSIONS.md documents another version. That makes the
         // linked SDK depend on install time. Bump VERSIONS.md in the same commit.
-        .package(url: "https://github.com/Purchasely/Purchasely-iOS.git", exact: "6.4.0")
+        .package(url: "https://github.com/Purchasely/Purchasely-iOS.git", exact: "6.4.1")
     ],
     targets: [
         .target(
