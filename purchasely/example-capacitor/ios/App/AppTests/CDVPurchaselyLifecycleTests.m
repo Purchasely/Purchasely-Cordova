@@ -439,6 +439,27 @@
     XCTAssertEqualObjects(delegate.results.lastObject.status, @(CDVCommandStatus_OK));
 }
 
+// A display that cannot load gives no onDismissed: the native completion ends the command.
+- (void)testFailedDisplayEndsTheCommandWithTheError {
+    id plugin = [self runtimePluginBuiltTheCapacitorWay];
+    CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
+    [plugin setValue:delegate forKey:@"commandDelegate"];
+
+    // The native SDK refuses a blank placement without a network call.
+    XCTAssertTrue([self invokeRuntimeAction:@"presentPresentationForPlacement" plugin:plugin
+                                 callbackId:@"display-1" arguments:@[@" "]]);
+    NSPredicate *ended = [NSPredicate predicateWithBlock:^BOOL(id object, NSDictionary *bindings) {
+        return delegate.results.count >= 2;
+    }];
+    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:ended object:nil]] timeout:5];
+
+    XCTAssertEqualObjects(delegate.callbackIds, (@[@"display-1", @"display-1"]));
+    XCTAssertEqualObjects(delegate.results.firstObject.message[@"event"], @"presented");
+    XCTAssertEqualObjects(delegate.results.lastObject.status, @(CDVCommandStatus_ERROR));
+    XCTAssertEqualObjects(delegate.results.lastObject.message, delegate.results.firstObject.message[@"error"]);
+    XCTAssertEqualObjects(delegate.results.lastObject.keepCallback, @NO);
+}
+
 // The plugin is gone when the screen closes: the dismissal still breaks the cycle between the
 // presentation and its closure.
 - (void)testDismissalAfterThePluginIsGoneReleasesThePresentation {
