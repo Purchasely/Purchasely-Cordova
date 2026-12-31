@@ -460,7 +460,7 @@ class PurchaselyPlugin : CordovaPlugin(), CoroutineScope {
                 map["action"] = "add"
                 map["key"] = key
                 map["type"] = type.name
-                map["value"] = value
+                map["value"] = if (value is Date) getUserAttributeValueForCordova(value) else value
                 map["source"] = source.name
 
                 val pluginResult = PluginResult(PluginResult.Status.OK, JSONObject(map))

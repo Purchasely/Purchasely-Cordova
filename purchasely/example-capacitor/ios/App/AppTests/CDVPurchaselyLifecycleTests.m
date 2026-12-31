@@ -521,6 +521,20 @@
     XCTAssertEqualObjects(delegate.results.firstObject.keepCallback, @YES);
 }
 
+- (void)testTheAttributeListenerGivesADateInTheFormatOfTheGetter {
+    CDVPurchasely *plugin = [self pluginBuiltTheCapacitorWay];
+    CDVFakeCommandDelegate *delegate = [CDVFakeCommandDelegate new];
+    plugin.commandDelegate = delegate;
+    plugin.attributeCommand = [self runtimeCommand:@"attribute" callbackId:@"attribute" arguments:@[]];
+
+    [plugin onUserAttributeSetWithKey:@"birthday"
+                                 type:PLYUserAttributeTypeDate
+                                value:[NSDate dateWithTimeIntervalSince1970:1772600767]
+                               source:PLYUserAttributeSourceClient];
+
+    XCTAssertEqualObjects(delegate.results.firstObject.message[@"value"], @"2026-03-04T05:06:07.000Z");
+}
+
 #pragma mark - proxy: the three states (6.1.0)
 
 // Both natives treat null as "clear the proxy and return to api.purchasely.io", which is

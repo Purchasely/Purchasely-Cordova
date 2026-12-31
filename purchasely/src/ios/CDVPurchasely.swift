@@ -466,7 +466,7 @@ public class CDVPurchasely: CDVPlugin {
         Purchasely.decrementUserAttribute(withKey: key, value: value)
     }
 
-    private func cordovaDateValue(_ value: Any?) -> Any? {
+    func cordovaDateValue(_ value: Any?) -> Any? {
         guard let value = value as? Date else { return value }
         let formatter = DateFormatter()
         formatter.timeZone = TimeZone(identifier: "GMT")

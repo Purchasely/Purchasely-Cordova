@@ -14,6 +14,8 @@ import io.purchasely.models.PLYSubscription
 import io.purchasely.models.PLYSubscriptionData
 import io.purchasely.models.PLYWebRedemptionContext
 import io.purchasely.models.PLYWebRedemptionResult
+import io.purchasely.storage.userData.PLYUserAttributeSource
+import io.purchasely.storage.userData.PLYUserAttributeType
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -32,6 +34,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
+import java.util.Date
 import java.util.UUID
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
@@ -634,6 +637,21 @@ class PurchaselyBridgeTest {
 
         verify(remove).success()
         assertNull(PurchaselyPlugin.webRedemptionCallback)
+    }
+
+    @Test
+    fun `the attribute listener gives a date in the format of the getter`() {
+        val callback = mock<CallbackContext>()
+        PurchaselyPlugin().dispatch("addUserAttributeListener", callback)
+
+        Purchasely.userAttributeListener!!.onUserAttributeSet(
+            "birthday", PLYUserAttributeType.DATE, Date(1772600767000), PLYUserAttributeSource.CLIENT
+        )
+        Purchasely.userAttributeListener = null
+
+        val result = argumentCaptor<PluginResult>()
+        verify(callback).sendPluginResult(result.capture())
+        assertEquals("2026-03-04T05:06:07.000Z", JSONObject(result.firstValue.message).getString("value"))
     }
 
     // region built-in attributes (6.3.0 Campaigns v2)
