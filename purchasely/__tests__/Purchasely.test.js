@@ -300,7 +300,7 @@ describe('Purchasely', () => {
           expect.any(Function),
           'Purchasely',
           'start',
-          [{ apiKey: 'API_KEY', sdkVersion: '6.4.0' }]
+          [{ apiKey: 'API_KEY', sdkVersion: '6.4.1' }]
         );
       } finally {
         metadata['cordova-plugin-purchasely'] = original;

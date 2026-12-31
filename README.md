@@ -369,6 +369,32 @@ answers gives an array of strings. A field that is empty or hidden has no key. T
 - iOS: closing a flow sends one `PRESENTATION_CLOSED`, not one for each step.
 - iOS: campaigns that SDK events trigger no longer depend on the `analytics` consent. To stop campaigns, refuse `campaigns`.
 
+## What is new in 6.4.1
+
+Native SDKs: iOS 6.4.1 and Android 6.4.1. Full changelog available at https://docs.purchasely.com/changelog.
+
+### Check your app
+
+- **Default dismiss handler:** `setDefaultPresentationDismissHandler` now also receives the result of a `display()` whose request has no `onDismissed`. If your app also reads the `display()` promise, add `onDismissed` to the request, or your app handles the result two times. A failed display gives `error` and no `presentation`.
+- **iOS:** the plugin asks for `cordova-ios` 8 or later. The CocoaPods block is removed, so a machine without CocoaPods can install the plugin.
+- **iOS:** the `close` and `close_all` interceptors get `{ closeReason: 'button' }`, not `null`. `open_presentation` also gets `presentationId`.
+- **Android:** a flow that the user closes with the system back key gives the close reason `back_system`.
+- **Android:** a tap beside a dismissible drawer closes it, as on iOS.
+- **Android:** `IN_APP_PURCHASED` arrives only after the payment, not for a pending purchase.
+- **Android:** the Google plugin uses the Google Play Billing Library 9.2.1.
+
+### Fixed
+
+- `allProducts`, `userSubscriptions` and `userSubscriptionsHistory` call their `error` callback when the native SDK fails. `planWithIdentifier` and `productWithIdentifier` accept a new optional `error` callback.
+- iOS: the plugin builds with Xcode 27.3. With `cordova-ios` 8.1.1, set `deployment-target` to 15.0. With Capacitor, run `npx cap sync ios` after the update.
+- iOS: a preloaded presentation can be displayed again after it closes.
+- iOS: texts and buttons no longer disappear from a row of percent widths, and column headers no longer disappear from a comparison table.
+- iOS: an infinite carousel opens on its first slide, and links and texts below a carousel stay visible.
+- Android: purchases work again when Google Play comes back. Before, they failed until the app restarted.
+- Android: after a restart, the SDK sends no stored event while the user refuses the `analytics` purpose. It applies the other refused purposes from the start.
+- Android: buttons in a row of percent widths are no longer cut.
+- Android: a refused font weight, a Lottie error or a failed haptic feedback no longer crashes a screen.
+
 ## Data processing consent
 
 Tell the SDK which data processing purposes the user refuses. The native SDK persists the
