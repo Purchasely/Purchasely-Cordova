@@ -45,7 +45,7 @@ extension CDVPurchasely: PLYUserAttributeDelegate {
         case .double:
             if let value = value as? NSNumber { body["value"] = value.doubleValue }
         case .date:
-            if let value = value as? NSDate { body["value"] = value.description }
+            if let value = value as? Date { body["value"] = cordovaDateValue(value) }
         case .stringArray, .intArray, .doubleArray, .boolArray:
             if let value = value as? [Any] { body["value"] = value }
         case .dictionary:
