@@ -112,6 +112,17 @@ describe('Purchasely bridge (WEBVIEW context)', () => {
     expect(res.value).toBe(true);
   });
 
+  // A 32-bit number gives 1234567.875 here.
+  it('decimal user attributes round-trip with every digit', async () => {
+    await fireBridge('setUserAttributeWithDouble', ['e2e_key_double', 1234567.891, 'ESSENTIAL']);
+    await fireBridge('setUserAttributeWithDoubleArray', ['e2e_key_doubles', [1234567.891, 0.1], 'ESSENTIAL']);
+    await browser.pause(300);
+    let res = await callBridge('userAttribute', ['e2e_key_double']);
+    expect(res.value).toBe(1234567.891);
+    res = await callBridge('userAttribute', ['e2e_key_doubles']);
+    expect(res.value).toEqual([1234567.891, 0.1]);
+  });
+
   // userSubscriptions on a fresh anonymous user. Store-dependent: settles as a list on the
   // Android emulator, can settle as a clean error on the store-less iOS simulator.
   it('userSubscriptions returns a list', async () => {
